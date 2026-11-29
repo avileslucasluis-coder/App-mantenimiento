@@ -8,3 +8,5 @@
 - Las pantallas no acceden a Dio: usan providers y contratos de repositorios.
 - Ejecutar flutter analyze y flutter test después de cambios funcionales.
 - Usar Conventional Commits: feat:, fix:, test:, docs: y chore:, con descripción concreta en español.
+
+- Antes de cada commit, preguntar al usuario qué cuenta de GitHub e identidad de autor desea usar y esperar su respuesta. Configurar la identidad solo en este repositorio y verificar la cuenta de autenticación antes de subir cambios; no asumir que cambiar la cuenta de GitHub cambia el autor de Git.
