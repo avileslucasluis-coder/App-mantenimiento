@@ -19,9 +19,23 @@ String tituloRegistro(Registro item, Modulo modulo) => switch (modulo) {
 
 String fechaCorta(String value) {
   final date = DateTime.tryParse(value)?.toLocal();
+  const meses = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   return date == null
       ? ''
-      : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+      : '${date.day.toString().padLeft(2, '0')} ${meses[date.month - 1]} ${date.year}';
 }
 
 class RegistroCard extends StatelessWidget {

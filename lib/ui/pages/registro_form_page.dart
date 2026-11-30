@@ -278,7 +278,13 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
           ? '¿Registrar la ${_tipo == 'ENTRADA' ? 'entrada' : 'salida'}?'
           : '¿Guardar ${widget.modulo.singular.toLowerCase()}?',
       movimiento
-          ? '${_tipo == 'ENTRADA' ? 'Se sumarán' : 'Se descontarán'} ${data['cantidad']} unidades de «${_labels['productoId']}». Los movimientos no se pueden editar ni eliminar.'
+          ? '${_tipo == 'ENTRADA' ? 'Se sumarán' : 'Se descontarán'} ${data['cantidad']} uds a «${_labels['productoId']}». Los movimientos no se pueden editar ni eliminar.'
+          : widget.id != null
+          ? 'Se guardarán los cambios de «${data['nombre'] ?? data['descripcion']}».'
+          : widget.modulo == Modulo.productos
+          ? 'Se creará «${data['nombre']}» con el código ${data['codigo']}.'
+          : widget.modulo == Modulo.categorias
+          ? 'Se creará la categoría «${data['nombre']}».'
           : 'Se guardarán los datos de «${data['nombre'] ?? data['descripcion']}».',
       accion: movimiento ? 'Registrar' : 'Guardar',
     );
@@ -294,7 +300,13 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
     await scope.actualizarRelacionados(widget.modulo);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Registro guardado correctamente.')),
+      SnackBar(
+        content: Text(
+          movimiento
+              ? 'Movimiento registrado'
+              : '${widget.modulo.singular} ${widget.modulo == Modulo.categorias ? 'guardada' : 'guardado'}',
+        ),
+      ),
     );
     setState(() => _salir = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {

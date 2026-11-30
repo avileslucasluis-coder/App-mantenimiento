@@ -83,8 +83,10 @@ class PerfilPage extends StatelessWidget {
                   final session = context.read<SessionProvider>();
                   if (await confirmar(
                     context,
-                    'Cerrar sesión',
-                    'Tendrás que iniciar sesión para volver a entrar.',
+                    '¿Cerrar sesión?',
+                    'Tendrás que iniciar sesión de nuevo para continuar.',
+                    accion: 'Cerrar sesión',
+                    destructivo: true,
                   )) {
                     await session.salir();
                   }

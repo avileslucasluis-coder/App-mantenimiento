@@ -38,12 +38,18 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
   }
 
   Future<void> _action(bool cerrar) async {
+    final item = await _future;
+    if (!mounted) return;
     if (!await confirmar(
       context,
-      cerrar ? 'Cerrar orden' : 'Eliminar registro',
+      cerrar
+          ? 'Cerrar orden'
+          : '¿Eliminar ${widget.modulo.singular.toLowerCase()}?',
       cerrar
           ? 'La orden cerrada ya no admitirá salidas de repuestos.'
-          : 'El registro se eliminará si no tiene historial ni datos relacionados.',
+          : 'Se eliminará «${item.nombre}». Esta acción no se puede deshacer.',
+      accion: cerrar ? 'Cerrar orden' : 'Eliminar',
+      destructivo: !cerrar,
     )) {
       return;
     }
