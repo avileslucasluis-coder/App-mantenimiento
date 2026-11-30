@@ -30,10 +30,14 @@ class RegistroCard extends StatelessWidget {
     required this.item,
     required this.modulo,
     required this.onTap,
+    this.onEdit,
+    this.onDelete,
   });
   final Registro item;
   final Modulo modulo;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -54,7 +58,7 @@ class RegistroCard extends StatelessWidget {
       Modulo.mantenimientos =>
         '${item.texto('tipo') == 'PREVENTIVO' ? 'Preventivo' : 'Correctivo'} · ${fechaCorta(item.texto('fecha'))}',
       Modulo.movimientos =>
-        '${fechaCorta(item.texto('fecha'))} · ${item.relacionado('usuario', 'nombre')}',
+        '${item.texto('motivo')} · ${fechaCorta(item.texto('fecha'))}',
       Modulo.categorias => item.texto('descripcion'),
     };
     if (modulo == Modulo.productos) {
@@ -120,6 +124,78 @@ class RegistroCard extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (modulo == Modulo.categorias) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: Spacing.md),
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: Spacing.md,
+            vertical: Spacing.sm,
+          ),
+          onTap: onTap,
+          leading: CircleAvatar(
+            backgroundColor: cs.secondaryContainer,
+            foregroundColor: cs.onSecondaryContainer,
+            child: const Icon(Icons.category),
+          ),
+          title: Text(
+            item.nombre,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          subtitle: Text(subtitle),
+          trailing: onEdit == null
+              ? const Icon(Icons.chevron_right)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Editar categoría',
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit),
+                    ),
+                    IconButton(
+                      tooltip: 'Eliminar categoría',
+                      onPressed: onDelete,
+                      icon: Icon(Icons.delete, color: cs.error),
+                    ),
+                  ],
+                ),
+        ),
+      );
+    }
+    if (modulo == Modulo.movimientos) {
+      final entrada = item.texto('tipo') == 'ENTRADA';
+      return Card(
+        margin: const EdgeInsets.only(bottom: Spacing.md),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(Spacing.md),
+          onTap: onTap,
+          leading: CircleAvatar(
+            backgroundColor: entrada
+                ? cs.primaryContainer
+                : cs.secondaryContainer,
+            foregroundColor: entrada
+                ? cs.onPrimaryContainer
+                : cs.onSecondaryContainer,
+            child: Icon(entrada ? Icons.arrow_downward : Icons.arrow_upward),
+          ),
+          title: Text(
+            tituloRegistro(item, modulo),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          subtitle: Text(
+            subtitle,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          trailing: Text(
+            '${entrada ? '+' : '−'}${item.entero('cantidad')}',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: entrada ? cs.primary : cs.tertiary,
             ),
           ),
         ),

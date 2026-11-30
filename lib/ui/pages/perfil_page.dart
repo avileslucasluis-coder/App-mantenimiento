@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/theme.dart';
 import '../../providers/providers.dart';
 import '../organisms/organisms.dart';
+import '../atoms/atoms.dart';
 
 class PerfilPage extends StatelessWidget {
   const PerfilPage({super.key});
@@ -11,16 +12,56 @@ class PerfilPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<SessionProvider>().usuario;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
+      appBar: AppBar(
+        title: const Text('Perfil'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Más opciones',
+            onSelected: (value) {
+              if (value == 'tema') {
+                final theme = context.read<ThemeProvider>();
+                theme.cambiar(
+                  Theme.of(context).brightness == Brightness.dark
+                      ? ThemeMode.light
+                      : ThemeMode.dark,
+                );
+              } else {
+                context.go(value);
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: '/equipos', child: Text('Equipos')),
+              PopupMenuItem(
+                value: '/mantenimientos',
+                child: Text('Órdenes de mantenimiento'),
+              ),
+              PopupMenuItem(value: 'tema', child: Text('Cambiar tema')),
+              PopupMenuItem(
+                value: '/galeria',
+                child: Text('Galería de componentes'),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 650),
           child: ListView(
             padding: const EdgeInsets.all(Spacing.xl),
             children: [
-              const CircleAvatar(
-                radius: Spacing.xxxl,
-                child: Icon(Icons.person_outline, size: Spacing.xxxl),
+              const SizedBox(height: Spacing.xxxl),
+              Center(
+                child: CircleAvatar(
+                  radius: 36,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
+                  foregroundColor: Theme.of(
+                    context,
+                  ).colorScheme.onPrimaryContainer,
+                  child: const Icon(Icons.person, size: 36),
+                ),
               ),
               const SizedBox(height: Spacing.xl),
               Text(
@@ -30,55 +71,14 @@ class PerfilPage extends StatelessWidget {
               ),
               Text(user?.email ?? '', textAlign: TextAlign.center),
               const SizedBox(height: Spacing.lg),
-              Text(
-                user?.esAdmin == true
-                    ? 'Administrador · gestión completa'
-                    : 'Bodeguero · consultas y movimientos',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: Spacing.xxl),
-              DropdownButtonFormField<ThemeMode>(
-                initialValue: context.watch<ThemeProvider>().mode,
-                decoration: const InputDecoration(labelText: 'Apariencia'),
-                items: const [
-                  DropdownMenuItem(
-                    value: ThemeMode.system,
-                    child: Text('Según el dispositivo'),
-                  ),
-                  DropdownMenuItem(
-                    value: ThemeMode.light,
-                    child: Text('Claro'),
-                  ),
-                  DropdownMenuItem(
-                    value: ThemeMode.dark,
-                    child: Text('Oscuro'),
-                  ),
-                ],
-                onChanged: (mode) {
-                  if (mode != null) context.read<ThemeProvider>().cambiar(mode);
-                },
-              ),
-              const SizedBox(height: Spacing.xl),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.category_outlined),
-                      title: const Text('Categorías'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/categorias'),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.palette_outlined),
-                      title: const Text('Galería de componentes'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/galeria'),
-                    ),
-                  ],
+              Center(
+                child: StatusBadge(
+                  label: user?.esAdmin == true ? 'ADMIN' : 'BODEGUERO',
+                  tono: BadgeTono.terciario,
                 ),
               ),
               const SizedBox(height: Spacing.xl),
-              OutlinedButton.icon(
+              FilledButton.tonalIcon(
                 onPressed: () async {
                   final session = context.read<SessionProvider>();
                   if (await confirmar(
@@ -91,6 +91,13 @@ class PerfilPage extends StatelessWidget {
                 },
                 icon: const Icon(Icons.logout),
                 label: const Text('Cerrar sesión'),
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                user?.esAdmin == true
+                    ? 'Puedes crear, editar y eliminar categorías y productos, y registrar movimientos.'
+                    : 'Puedes consultar todo y registrar movimientos. No puedes crear, editar ni eliminar.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),

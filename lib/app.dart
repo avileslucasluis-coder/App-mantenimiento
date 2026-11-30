@@ -111,6 +111,7 @@ class _AppState extends State<App> {
             builder: (_, state) => RegistroFormPage(
               modulo: modulo,
               ordenId: state.uri.queryParameters['orden'],
+              productoId: state.uri.queryParameters['producto'],
             ),
           ),
           if (modulo.maestro)

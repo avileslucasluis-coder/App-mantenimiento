@@ -6,6 +6,7 @@ import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
 import '../../providers/providers.dart';
 import '../organisms/organisms.dart';
+import '../atoms/atoms.dart';
 
 class RegistroDetallePage extends StatefulWidget {
   const RegistroDetallePage({
@@ -77,13 +78,31 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
     final modulo = widget.modulo;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Detalle de ${modulo.singular.toLowerCase()}'),
+        title: const Text('Detalle'),
         actions: [
-          IconButton(
-            tooltip: 'Actualizar',
-            onPressed: () => setState(_load),
-            icon: const Icon(Icons.refresh),
-          ),
+          if (admin && modulo.maestro) ...[
+            IconButton(
+              tooltip: 'Editar',
+              icon: const Icon(Icons.edit),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      await context.push('/${modulo.ruta}/${widget.id}/editar');
+                      if (mounted) setState(_load);
+                    },
+            ),
+            IconButton(
+              tooltip: 'Eliminar',
+              icon: const Icon(Icons.delete),
+              onPressed: _busy ? null : () => _action(false),
+            ),
+          ],
+          if (modulo != Modulo.productos)
+            IconButton(
+              tooltip: 'Actualizar',
+              onPressed: () => setState(_load),
+              icon: const Icon(Icons.refresh),
+            ),
         ],
       ),
       body: FutureBuilder<Registro>(
@@ -98,6 +117,79 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
           }
           if (!snapshot.hasData) return const SkeletonCard();
           final item = snapshot.data!;
+          if (modulo == Modulo.productos) {
+            final values = <String, String>{
+              'Categoría': item.relacionado('categoria', 'nombre'),
+              'Precio':
+                  '\$ ${(double.tryParse(item.texto('precio')) ?? 0).toStringAsFixed(2)}',
+              'Stock actual': '${item.stock} uds',
+              'Stock mínimo': '${item.texto('stockMinimo')} uds',
+              'Descripción': item.texto('descripcion'),
+            };
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 650),
+                child: ListView(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(Spacing.lg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.nombre,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: Spacing.md),
+                            Text(item.codigo),
+                            const SizedBox(height: Spacing.sm),
+                            StatusBadge(
+                              label: item.estadoStock,
+                              tono: item.estadoStock == 'Agotado'
+                                  ? BadgeTono.error
+                                  : item.estadoStock == 'Stock bajo'
+                                  ? BadgeTono.terciario
+                                  : BadgeTono.primario,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Spacing.md),
+                    for (final entry in values.entries)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: Spacing.lg,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: Text(entry.key)),
+                            const SizedBox(width: Spacing.lg),
+                            Flexible(
+                              child: Text(
+                                entry.value,
+                                textAlign: TextAlign.right,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    FilledButton.icon(
+                      onPressed: () => context.push(
+                        '/movimientos/nuevo?producto=${item.id}',
+                      ),
+                      icon: const Icon(Icons.swap_vert),
+                      label: const Text('Registrar movimiento'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           final fields = <String, String>{
             if (item.codigo.isNotEmpty) 'Código': item.codigo,
             if (item.texto('descripcion').isNotEmpty)

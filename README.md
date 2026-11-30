@@ -199,3 +199,10 @@ La app Flutter se publica como **Static Site** y consume la API existente; ambos
 El script instala Flutter 3.44.4 y compila en modo release. `render.yaml` permite crear el sitio mediante Blueprint. El cliente solo recibe la URL pública de la API; no se deben colocar contraseñas de PostgreSQL ni JWT_SECRET en el sitio estático.
 
 Cuando Render asigne el dominio del sitio, agregar ese origen HTTPS a `CORS_ORIGINS` **del servicio de la API**, conservando `http://localhost:5173`, separados por una coma. Volver a desplegar la API para aplicar el cambio. La ruta de movimientos es `/#/movimientos` y requiere iniciar sesión.
+
+
+### Adaptación visual de Inventarios
+
+Las capturas del diseño del examen guían la navegación Productos / Categorías / Movimientos / Perfil, el perfil por rol, los estados de lista y los formularios. Equipos, órdenes, apariencia y galería se abren desde el menú del perfil. El formulario de producto conserva la unidad existente al editar; los productos nuevos usan `unidad`. El detalle permite abrir el registro de movimiento con el producto seleccionado.
+
+Las contraseñas mantienen el mínimo de 10 caracteres exigido por la API (la referencia gráfica muestra 8). La comparación exacta de medidas y los estados restantes queda pendiente de las referencias adicionales. No se ha verificado equivalencia píxel por píxel.

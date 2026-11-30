@@ -15,10 +15,12 @@ class RegistroFormPage extends StatefulWidget {
     required this.modulo,
     this.id,
     this.ordenId,
+    this.productoId,
   });
   final Modulo modulo;
   final String? id;
   final String? ordenId;
+  final String? productoId;
   @override
   State<RegistroFormPage> createState() => _RegistroFormPageState();
 }
@@ -33,6 +35,31 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
   String? _error;
   String _tipo = '';
   bool _confirmando = false;
+  bool _salir = false;
+  int? _stock;
+  Future<void> _cancelar() async {
+    if (_confirmando || _provider.guardando) return;
+    _confirmando = true;
+    final salir = await confirmar(
+      context,
+      '¿Descartar cambios?',
+      'Los datos que escribiste no se guardarán.',
+      accion: 'Descartar',
+      destructivo: true,
+    );
+    _confirmando = false;
+    if (!salir || !mounted) return;
+    setState(() => _salir = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/${widget.modulo.ruta}');
+      }
+    });
+  }
+
   TextEditingController _field(String key, [String value = '']) =>
       _fields.putIfAbsent(key, () => TextEditingController(text: value));
   @override
@@ -49,6 +76,25 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
       _labels['mantenimientoId'] = 'Orden seleccionada';
     }
     if (widget.id != null) _load();
+    if (widget.productoId != null) _loadProducto(widget.productoId!);
+  }
+
+  Future<void> _loadProducto(String id) async {
+    try {
+      final item = await context
+          .read<GestionScope>()
+          .of(Modulo.productos)
+          .repository
+          .obtener(id);
+      if (!mounted) return;
+      setState(() {
+        _references['productoId'] = id;
+        _labels['productoId'] = item.nombre;
+        _stock = item.stock;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = mensajeError(e));
+    }
   }
 
   Future<void> _load() async {
@@ -146,12 +192,17 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
       builder: (state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.search),
-            label: Text(
-              '$label: ${_labels[key] ?? (optional ? 'opcional' : 'seleccionar')}',
+          InkWell(
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: label,
+                suffixIcon: const Icon(Icons.arrow_drop_down),
+              ),
+              child: Text(
+                _labels[key] ?? (optional ? 'Opcional' : 'Seleccionar'),
+              ),
             ),
-            onPressed: () async {
+            onTap: () async {
               final scope = context.read<GestionScope>();
               final id = await showDialog<String>(
                 context: context,
@@ -175,6 +226,7 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
                   return;
                 }
                 setState(() {
+                  if (key == 'productoId') _stock = item.stock;
                   _references[key] = id;
                   _labels[key] = item.nombre.isNotEmpty
                       ? item.nombre
@@ -187,6 +239,11 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
               }
             },
           ),
+          if (key == 'productoId' && _stock != null)
+            Text(
+              'Stock actual: $_stock uds',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           if (state.hasError)
             Text(
               state.errorText!,
@@ -208,6 +265,9 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
         data[key] = num.parse((data[key] as String).replaceAll(',', '.'));
       }
     }
+    if (widget.modulo == Modulo.productos) {
+      data['unidad'] = _fields['unidad']?.text ?? 'unidad';
+    }
     data.addAll(_references);
     if (!widget.modulo.maestro) data['tipo'] = _tipo;
     _confirmando = true;
@@ -220,6 +280,7 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
       movimiento
           ? '${_tipo == 'ENTRADA' ? 'Se sumarán' : 'Se descontarán'} ${data['cantidad']} unidades de «${_labels['productoId']}». Los movimientos no se pueden editar ni eliminar.'
           : 'Se guardarán los datos de «${data['nombre'] ?? data['descripcion']}».',
+      accion: movimiento ? 'Registrar' : 'Guardar',
     );
     _confirmando = false;
     if (!aceptado || !mounted) return;
@@ -235,11 +296,15 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Registro guardado correctamente.')),
     );
-    if (context.canPop()) {
-      context.pop(true);
-    } else {
-      context.go('/${widget.modulo.ruta}');
-    }
+    setState(() => _salir = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (context.canPop()) {
+        context.pop(true);
+      } else {
+        context.go('/${widget.modulo.ruta}');
+      }
+    });
   }
 
   @override
@@ -248,174 +313,231 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
     child: Consumer<CollectionProvider>(
       builder: (context, provider, _) {
         final modulo = widget.modulo;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              '${widget.id == null ? 'Crear' : 'Editar'} ${modulo.singular.toLowerCase()}',
+        return PopScope(
+          canPop: _salir,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) _cancelar();
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _cancelar,
+              ),
+              title: Text(
+                modulo == Modulo.movimientos
+                    ? 'Registrar movimiento'
+                    : '${widget.id == null ? (modulo == Modulo.categorias ? 'Nueva' : 'Nuevo') : 'Editar'} ${modulo.singular.toLowerCase()}',
+              ),
             ),
-          ),
-          body: _loading
-              ? const SkeletonCard()
-              : widget.id != null && _fields.isEmpty && _error != null
-              ? EstadoView(
-                  titulo: 'No se pudo cargar',
-                  mensaje: _error!,
-                  onRetry: _load,
-                )
-              : Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 650),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(Spacing.xl),
-                      child: Form(
-                        key: _form,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (modulo.maestro) ...[
-                              if (modulo != Modulo.categorias)
-                                _input('codigo', 'Código', max: 50),
-                              _input('nombre', 'Nombre'),
-                              if (modulo == Modulo.equipos)
-                                _input('ubicacion', 'Ubicación', max: 150),
-                              _input(
-                                'descripcion',
-                                'Descripción',
-                                required: false,
-                                max: 1000,
-                              ),
-                            ],
-                            if (modulo == Modulo.productos) ...[
-                              _reference(
-                                'categoriaId',
-                                'Categoría',
-                                Modulo.categorias,
-                              ),
-                              _input(
-                                'precio',
-                                'Precio unitario',
-                                number: true,
-                                initial: '0',
-                              ),
-                              _input(
-                                'stockMinimo',
-                                'Stock mínimo',
-                                number: true,
-                                initial: '5',
-                              ),
-                              _input(
-                                'unidad',
-                                'Unidad de medida',
-                                initial: 'unidad',
-                                max: 30,
-                                min: 1,
-                              ),
-                              const Text(
-                                'El stock cambia únicamente al registrar entradas y salidas.',
-                              ),
-                            ],
-                            if (modulo == Modulo.mantenimientos)
-                              _reference('equipoId', 'Equipo', Modulo.equipos),
-                            if (modulo == Modulo.movimientos)
-                              _reference(
-                                'productoId',
-                                'Producto',
-                                Modulo.productos,
-                              ),
-                            if (!modulo.maestro) ...[
-                              DropdownButtonFormField<String>(
-                                initialValue: _tipo,
-                                decoration: const InputDecoration(
-                                  labelText: 'Tipo',
+            body: _loading
+                ? const SkeletonCard()
+                : widget.id != null && _fields.isEmpty && _error != null
+                ? EstadoView(
+                    titulo: 'No se pudo cargar',
+                    mensaje: _error!,
+                    onRetry: _load,
+                  )
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 650),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(Spacing.xl),
+                        child: Form(
+                          key: _form,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (modulo.maestro) ...[
+                                if (modulo != Modulo.categorias)
+                                  _input('codigo', 'Código', max: 50),
+                                _input('nombre', 'Nombre'),
+                                if (modulo == Modulo.equipos)
+                                  _input('ubicacion', 'Ubicación', max: 150),
+                                _input(
+                                  'descripcion',
+                                  'Descripción',
+                                  required: false,
+                                  max: 1000,
                                 ),
-                                items: [
-                                  for (final tipo
-                                      in modulo == Modulo.mantenimientos
-                                          ? ['PREVENTIVO', 'CORRECTIVO']
-                                          : ['ENTRADA', 'SALIDA'])
-                                    DropdownMenuItem(
-                                      value: tipo,
-                                      child: Text(
-                                        tipo == 'PREVENTIVO'
-                                            ? 'Preventivo'
-                                            : tipo == 'CORRECTIVO'
-                                            ? 'Correctivo'
-                                            : tipo == 'ENTRADA'
-                                            ? 'Entrada'
-                                            : 'Salida',
-                                      ),
-                                    ),
-                                ],
-                                onChanged: (value) => setState(() {
-                                  _tipo = value!;
-                                  if (_tipo == 'ENTRADA') {
-                                    _references.remove('mantenimientoId');
-                                    _labels.remove('mantenimientoId');
-                                  }
-                                }),
-                              ),
-                              const SizedBox(height: Spacing.lg),
-                            ],
-                            if (modulo == Modulo.mantenimientos)
-                              _input(
-                                'descripcion',
-                                'Trabajo a realizar',
-                                min: 3,
-                                max: 1000,
-                              ),
-                            if (modulo == Modulo.movimientos) ...[
-                              _input(
-                                'cantidad',
-                                'Cantidad',
-                                number: true,
-                                initial: '1',
-                              ),
-                              _input(
-                                'motivo',
-                                'Motivo',
-                                required: false,
-                                max: 1000,
-                              ),
-                              if (_tipo == 'SALIDA')
+                              ],
+                              if (modulo == Modulo.productos) ...[
+                                _input(
+                                  'precio',
+                                  'Precio',
+                                  number: true,
+                                  initial: '0',
+                                ),
+                                _input(
+                                  'stockMinimo',
+                                  'Stock mínimo',
+                                  number: true,
+                                  initial: '5',
+                                ),
+                                const Text(
+                                  'El stock cambia solo con movimientos.',
+                                ),
+                                const SizedBox(height: Spacing.lg),
                                 _reference(
-                                  'mantenimientoId',
-                                  'Orden de mantenimiento',
-                                  Modulo.mantenimientos,
-                                  optional: true,
+                                  'categoriaId',
+                                  'Categoría',
+                                  Modulo.categorias,
                                 ),
-                              const Text(
-                                'Los movimientos quedan en el historial y no se pueden editar ni eliminar.',
-                              ),
-                            ],
-                            if (_error != null)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Spacing.lg,
+                              ],
+                              if (modulo == Modulo.mantenimientos)
+                                _reference(
+                                  'equipoId',
+                                  'Equipo',
+                                  Modulo.equipos,
                                 ),
-                                child: Text(
-                                  _error!,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
+                              if (modulo == Modulo.movimientos) ...[
+                                SegmentedButton<String>(
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: 'ENTRADA',
+                                      label: Text('Entrada'),
+                                    ),
+                                    ButtonSegment(
+                                      value: 'SALIDA',
+                                      label: Text('Salida'),
+                                    ),
+                                  ],
+                                  selected: {_tipo},
+                                  onSelectionChanged: (values) => setState(() {
+                                    _tipo = values.first;
+                                    if (_tipo == 'ENTRADA') {
+                                      _references.remove('mantenimientoId');
+                                      _labels.remove('mantenimientoId');
+                                    }
+                                  }),
+                                ),
+                                const SizedBox(height: Spacing.md),
+                                _reference(
+                                  'productoId',
+                                  'Producto',
+                                  Modulo.productos,
+                                ),
+                              ],
+                              if (modulo == Modulo.mantenimientos) ...[
+                                DropdownButtonFormField<String>(
+                                  initialValue: _tipo,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Tipo',
+                                  ),
+                                  items: [
+                                    for (final tipo
+                                        in modulo == Modulo.mantenimientos
+                                            ? ['PREVENTIVO', 'CORRECTIVO']
+                                            : ['ENTRADA', 'SALIDA'])
+                                      DropdownMenuItem(
+                                        value: tipo,
+                                        child: Text(
+                                          tipo == 'PREVENTIVO'
+                                              ? 'Preventivo'
+                                              : tipo == 'CORRECTIVO'
+                                              ? 'Correctivo'
+                                              : tipo == 'ENTRADA'
+                                              ? 'Entrada'
+                                              : 'Salida',
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: (value) => setState(() {
+                                    _tipo = value!;
+                                    if (_tipo == 'ENTRADA') {
+                                      _references.remove('mantenimientoId');
+                                      _labels.remove('mantenimientoId');
+                                    }
+                                  }),
+                                ),
+                                const SizedBox(height: Spacing.lg),
+                              ],
+                              if (modulo == Modulo.mantenimientos)
+                                _input(
+                                  'descripcion',
+                                  'Trabajo a realizar',
+                                  min: 3,
+                                  max: 1000,
+                                ),
+                              if (modulo == Modulo.movimientos) ...[
+                                _input(
+                                  'cantidad',
+                                  'Cantidad',
+                                  number: true,
+                                  initial: '1',
+                                ),
+                                _input(
+                                  'motivo',
+                                  'Motivo (opcional)',
+                                  required: false,
+                                  max: 1000,
+                                ),
+                                if (_tipo == 'SALIDA' && widget.ordenId != null)
+                                  _reference(
+                                    'mantenimientoId',
+                                    'Orden de mantenimiento',
+                                    Modulo.mantenimientos,
+                                    optional: true,
+                                  ),
+                                const Text(
+                                  'Los movimientos quedan en el historial y no se pueden editar ni eliminar.',
+                                ),
+                              ],
+                              if (_error != null)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: Spacing.lg,
+                                  ),
+                                  child: Text(
+                                    _error!,
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            const SizedBox(height: Spacing.xl),
-                            FilledButton.icon(
-                              onPressed: provider.guardando ? null : _save,
-                              icon: const Icon(Icons.check),
-                              label: Padding(
-                                padding: const EdgeInsets.all(Spacing.md),
-                                child: Text(
-                                  provider.guardando ? 'Guardando…' : 'Guardar',
+                              const SizedBox(height: Spacing.xl),
+                              if (modulo == Modulo.movimientos)
+                                FilledButton.icon(
+                                  onPressed: provider.guardando ? null : _save,
+                                  icon: const Icon(Icons.check),
+                                  label: Text(
+                                    provider.guardando
+                                        ? 'Guardando…'
+                                        : 'Registrar',
+                                  ),
+                                )
+                              else
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    OutlinedButton(
+                                      onPressed: provider.guardando
+                                          ? null
+                                          : _cancelar,
+                                      child: const Text('Cancelar'),
+                                    ),
+                                    const SizedBox(width: Spacing.sm),
+                                    FilledButton(
+                                      onPressed: provider.guardando
+                                          ? null
+                                          : _save,
+                                      child: Text(
+                                        provider.guardando
+                                            ? 'Guardando…'
+                                            : 'Guardar',
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+          ),
         );
       },
     ),

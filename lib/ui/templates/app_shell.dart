@@ -6,18 +6,13 @@ class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, required this.location});
   final Widget child;
   final String location;
-  static const paths = [
-    '/productos',
-    '/equipos',
-    '/mantenimientos',
-    '/movimientos',
-  ];
-  static const labels = ['Inventario', 'Equipos', 'Órdenes', 'Actividad'];
+  static const paths = ['/productos', '/categorias', '/movimientos', '/perfil'];
+  static const labels = ['Productos', 'Categorías', 'Movimientos', 'Perfil'];
   static const icons = [
-    Icons.inventory_2_outlined,
-    Icons.precision_manufacturing_outlined,
-    Icons.build_outlined,
+    Icons.inventory_2,
+    Icons.category,
     Icons.swap_vert,
+    Icons.person,
   ];
   @override
   Widget build(BuildContext context) {

@@ -7,11 +7,15 @@ class EstadoView extends StatelessWidget {
     required this.titulo,
     required this.mensaje,
     this.onRetry,
-    this.icon = Icons.inbox_outlined,
+    this.onCreate,
+    this.createLabel,
+    this.icon = Icons.inventory_2,
   });
   final String titulo;
   final String mensaje;
   final VoidCallback? onRetry;
+  final VoidCallback? onCreate;
+  final String? createLabel;
   final IconData icon;
   @override
   Widget build(BuildContext context) => Center(
@@ -22,8 +26,10 @@ class EstadoView extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: Spacing.xxxl,
-            color: Theme.of(context).colorScheme.primary,
+            size: 56,
+            color: onRetry != null
+                ? Theme.of(context).colorScheme.error
+                : Theme.of(context).colorScheme.outline,
           ),
           const SizedBox(height: Spacing.lg),
           Text(
@@ -33,11 +39,19 @@ class EstadoView extends StatelessWidget {
           ),
           const SizedBox(height: Spacing.sm),
           Text(mensaje, textAlign: TextAlign.center),
+          if (onCreate != null) ...[
+            const SizedBox(height: Spacing.md),
+            FilledButton.tonalIcon(
+              onPressed: onCreate,
+              icon: const Icon(Icons.add),
+              label: Text(createLabel ?? 'Crear'),
+            ),
+          ],
           if (onRetry != null) ...[
             const SizedBox(height: Spacing.lg),
-            OutlinedButton.icon(
+            FilledButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.close),
               label: const Text('Reintentar'),
             ),
           ],
@@ -52,21 +66,60 @@ class SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: 'Cargando registros',
-    child: Padding(
+    child: ListView.separated(
       padding: const EdgeInsets.all(Spacing.lg),
-      child: Column(
-        children: List.generate(
-          4,
-          (_) => Container(
-            height: 90,
-            margin: const EdgeInsets.only(bottom: Spacing.md),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(Radii.lg),
-            ),
+      itemCount: 4,
+      separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
+      itemBuilder: (context, _) {
+        final colors = Theme.of(context).colorScheme;
+        Widget line(double width) => Container(
+          width: width,
+          height: Spacing.md,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Radii.xs),
           ),
-        ),
-      ),
+        );
+        return Container(
+          padding: const EdgeInsets.all(Spacing.lg),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(Radii.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: Spacing.xl,
+                    backgroundColor: colors.surfaceContainerHighest,
+                  ),
+                  const SizedBox(width: Spacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FractionallySizedBox(
+                          widthFactor: .7,
+                          child: line(double.infinity),
+                        ),
+                        const SizedBox(height: Spacing.sm),
+                        FractionallySizedBox(
+                          widthFactor: .45,
+                          child: line(double.infinity),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.md),
+              line(120),
+            ],
+          ),
+        );
+      },
     ),
   );
 }
@@ -74,8 +127,10 @@ class SkeletonCard extends StatelessWidget {
 Future<bool> confirmar(
   BuildContext context,
   String titulo,
-  String mensaje,
-) async =>
+  String mensaje, {
+  String accion = 'Confirmar',
+  bool destructivo = false,
+}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -86,9 +141,14 @@ Future<bool> confirmar(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
+          TextButton(
+            style: destructivo
+                ? TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  )
+                : null,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirmar'),
+            child: Text(accion),
           ),
         ],
       ),

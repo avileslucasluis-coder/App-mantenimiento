@@ -25,7 +25,12 @@ class _ColeccionPageState extends State<ColeccionPage> {
     _search = TextEditingController(
       text: provider.filtros['search'] as String? ?? '',
     );
-    Future.microtask(() => provider.cargar());
+    Future.microtask(() {
+      provider.cargar();
+      if (mounted && widget.modulo == Modulo.productos) {
+        context.read<CategoriasProvider>().cargar();
+      }
+    });
   }
 
   @override
@@ -60,29 +65,24 @@ class _ColeccionPageState extends State<ColeccionPage> {
             actions: [
               if (modulo == Modulo.productos)
                 IconButton(
-                  tooltip: 'Categorías',
-                  onPressed: () => context.push('/categorias'),
-                  icon: const Icon(Icons.category_outlined),
+                  tooltip: 'Filtrar por categoría',
+                  icon: const Icon(Icons.filter_list),
+                  onPressed: () async {
+                    final id = await showDialog<String>(
+                      context: context,
+                      builder: (_) =>
+                          const SelectorRegistros(modulo: Modulo.categorias),
+                    );
+                    if (id != null && mounted) _filter('categoriaId', id);
+                  },
                 ),
-              IconButton(
-                tooltip: 'Actualizar',
-                onPressed: p.cargando ? null : () => p.cargar(),
-                icon: const Icon(Icons.refresh),
-              ),
-              IconButton(
-                tooltip: 'Mi perfil',
-                onPressed: () => context.go('/perfil'),
-                icon: const Icon(Icons.account_circle_outlined),
-              ),
             ],
           ),
-          floatingActionButton: canAdd
-              ? FloatingActionButton.extended(
+          floatingActionButton:
+              canAdd && !p.cargando && p.error == null && p.registros.isNotEmpty
+              ? FloatingActionButton(
                   onPressed: () => context.push('/${modulo.ruta}/nuevo'),
-                  icon: const Icon(Icons.add),
-                  label: Text(
-                    modulo == Modulo.movimientos ? 'Registrar' : 'Agregar',
-                  ),
+                  child: const Icon(Icons.add),
                 )
               : null,
           body: Center(
@@ -90,32 +90,81 @@ class _ColeccionPageState extends State<ColeccionPage> {
               constraints: const BoxConstraints(maxWidth: 1000),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Spacing.lg,
-                      Spacing.md,
-                      Spacing.lg,
-                      Spacing.sm,
-                    ),
-                    child: TextField(
-                      controller: _search,
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search),
-                        hintText: modulo == Modulo.movimientos
-                            ? 'Buscar por motivo'
-                            : modulo == Modulo.mantenimientos
-                            ? 'Buscar por descripción'
-                            : 'Buscar por nombre o código',
+                  if (modulo != Modulo.categorias &&
+                      modulo != Modulo.movimientos)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Spacing.lg,
+                        Spacing.md,
+                        Spacing.lg,
+                        Spacing.sm,
                       ),
-                      onChanged: (value) {
-                        _debounce?.cancel();
-                        _debounce = Timer(
-                          const Duration(milliseconds: 350),
-                          () => _filter('search', value.trim()),
-                        );
-                      },
+                      child: TextField(
+                        controller: _search,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHigh,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(Radii.full),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(Radii.full),
+                            borderSide: BorderSide.none,
+                          ),
+                          prefixIcon: const Icon(Icons.search),
+                          hintText: modulo == Modulo.movimientos
+                              ? 'Buscar por motivo'
+                              : modulo == Modulo.mantenimientos
+                              ? 'Buscar por descripción'
+                              : 'Buscar por nombre o código',
+                        ),
+                        onChanged: (value) {
+                          _debounce?.cancel();
+                          _debounce = Timer(
+                            const Duration(milliseconds: 350),
+                            () => _filter('search', value.trim()),
+                          );
+                        },
+                      ),
                     ),
-                  ),
+                  if (modulo == Modulo.productos)
+                    Consumer<CategoriasProvider>(
+                      builder: (context, categorias, _) => SizedBox(
+                        height: Spacing.xxxl,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.lg,
+                          ),
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: Spacing.sm),
+                              child: FilterChip(
+                                label: const Text('Todos'),
+                                selected: !p.filtros.containsKey('categoriaId'),
+                                onSelected: (_) => _filter('categoriaId', null),
+                              ),
+                            ),
+                            for (final categoria in categorias.registros)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  right: Spacing.sm,
+                                ),
+                                child: FilterChip(
+                                  label: Text(categoria.nombre),
+                                  selected:
+                                      p.filtros['categoriaId'] == categoria.id,
+                                  onSelected: (_) =>
+                                      _filter('categoriaId', categoria.id),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (modulo == Modulo.movimientos ||
                       modulo == Modulo.mantenimientos)
                     Padding(
@@ -159,8 +208,7 @@ class _ColeccionPageState extends State<ColeccionPage> {
                         ),
                       ),
                     ),
-                  if (modulo == Modulo.productos ||
-                      modulo == Modulo.movimientos)
+                  if (modulo == Modulo.movimientos)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Spacing.lg,
@@ -201,53 +249,62 @@ class _ColeccionPageState extends State<ColeccionPage> {
                         ),
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.lg,
-                      vertical: Spacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        Text(
-                          '${p.total} registros',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const Spacer(),
-                        if (p.paginas > 1) ...[
-                          IconButton(
-                            tooltip: 'Página anterior',
-                            onPressed: p.pagina > 1 && !p.cargando
-                                ? () => p.cargar(page: p.pagina - 1)
-                                : null,
-                            icon: const Icon(Icons.chevron_left),
+                  if (p.paginas > 1)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.lg,
+                        vertical: Spacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            '${p.total} registros',
+                            style: Theme.of(context).textTheme.labelLarge,
                           ),
-                          Text('${p.pagina} / ${p.paginas}'),
-                          IconButton(
-                            tooltip: 'Página siguiente',
-                            onPressed: p.pagina < p.paginas && !p.cargando
-                                ? () => p.cargar(page: p.pagina + 1)
-                                : null,
-                            icon: const Icon(Icons.chevron_right),
-                          ),
+                          const Spacer(),
+                          if (p.paginas > 1) ...[
+                            IconButton(
+                              tooltip: 'Página anterior',
+                              onPressed: p.pagina > 1 && !p.cargando
+                                  ? () => p.cargar(page: p.pagina - 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_left),
+                            ),
+                            Text('${p.pagina} / ${p.paginas}'),
+                            IconButton(
+                              tooltip: 'Página siguiente',
+                              onPressed: p.pagina < p.paginas && !p.cargando
+                                  ? () => p.cargar(page: p.pagina + 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_right),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: p.cargando
                         ? const SkeletonCard()
                         : p.error != null
                         ? EstadoView(
-                            titulo: 'No se pudieron cargar los datos',
+                            titulo: 'No pudimos cargar los datos',
                             mensaje: p.error!,
                             onRetry: () => p.cargar(),
-                            icon: Icons.cloud_off_outlined,
+                            icon: Icons.error,
                           )
                         : p.registros.isEmpty
                         ? EstadoView(
-                            titulo: 'Sin registros',
+                            titulo: p.filtros.isEmpty
+                                ? 'Aún no hay ${modulo.titulo.toLowerCase()}'
+                                : 'Sin resultados',
+                            onCreate: canAdd && p.filtros.isEmpty
+                                ? () => context.push('/${modulo.ruta}/nuevo')
+                                : null,
+                            createLabel: modulo == Modulo.movimientos
+                                ? 'Registrar movimiento'
+                                : 'Crear ${modulo.singular.toLowerCase()}',
                             mensaje: p.filtros.isEmpty
-                                ? 'Los registros aparecerán aquí cuando se agreguen.'
+                                ? 'Cuando registres el primero, aparecerá aquí.'
                                 : 'No hay resultados para estos filtros.',
                           )
                         : RefreshIndicator(
@@ -264,6 +321,43 @@ class _ColeccionPageState extends State<ColeccionPage> {
                               itemBuilder: (context, index) => RegistroCard(
                                 item: p.registros[index],
                                 modulo: modulo,
+                                onEdit: admin && modulo == Modulo.categorias
+                                    ? () => context.push(
+                                        '/categorias/${p.registros[index].id}/editar',
+                                      )
+                                    : null,
+                                onDelete: admin && modulo == Modulo.categorias
+                                    ? () async {
+                                        final item = p.registros[index];
+                                        if (!await confirmar(
+                                          context,
+                                          '¿Eliminar categoría?',
+                                          'Se eliminará «${item.nombre}». Esta acción no se puede deshacer.',
+                                          accion: 'Eliminar',
+                                          destructivo: true,
+                                        )) {
+                                          return;
+                                        }
+                                        final ok = await p.eliminar(item.id);
+                                        if (!context.mounted) return;
+                                        if (!ok) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                p.error ??
+                                                    'No se pudo eliminar.',
+                                              ),
+                                              action: SnackBarAction(
+                                                label: 'Cerrar',
+                                                onPressed: () {},
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    : null,
                                 onTap: () => context.push(
                                   '/${modulo.ruta}/${p.registros[index].id}',
                                 ),

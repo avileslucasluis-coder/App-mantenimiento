@@ -141,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                           session.ocupado
                               ? 'Conectando…'
                               : widget.registro
-                              ? 'Crear cuenta'
+                              ? 'Registrarme'
                               : 'Iniciar sesión',
                         ),
                       ),
