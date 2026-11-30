@@ -51,3 +51,5 @@ app.*.map.json
 .env
 *.jks
 *.keystore
+# SDK temporal usado por Render.
+.render-flutter/

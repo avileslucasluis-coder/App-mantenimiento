@@ -147,8 +147,8 @@ Estas 8 pruebas crean registros identificados para la prueba y los conservan com
 ## Compilación y entrega
 
 ```powershell
-flutter build web --dart-define=API_URL=https://TU-API
-flutter build apk --release --dart-define=API_URL=https://TU-API
+flutter build web --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.com
+flutter build apk --release --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.com
 ```
 
 La salida web está en `build/web`; el APK, en `build/app/outputs/flutter-apk/app-release.apk`. Antes de distribuir el APK debes configurar una firma propia: la plantilla Android todavía usa firma debug para release. No subas claves de firma al repositorio.
@@ -159,7 +159,7 @@ La integración local está implementada y las pruebas descritas pasaron. La com
 
 Se consultaron los dos Figma en modo público y se reutilizó la base del curso. La lectura detallada del diseño mediante la integración sigue pendiente de autenticación; no se afirma una reproducción exacta de todas las pantallas.
 
-No se ha publicado en Render, conectado una cuenta de Supabase ni creado releases o PRs. La base local usa PostgreSQL; para Supabase hay que configurar sus URLs y las políticas de acceso antes de publicar. Tampoco se ha completado toda la rúbrica académica (por ejemplo RLS, colección Bruno y verificación de CI en GitHub). El proyecto integra ambos dominios por decisión del usuario, aunque el enunciado del examen se centra en inventarios.
+La API está publicada en https://api-mantenimiento-p7k1.onrender.com y su endpoint /health confirmó acceso a PostgreSQL el 30 de noviembre de 2026. La publicación web de Flutter está en preparación; todavía no se ha publicado un APK como Release ni completado toda la rúbrica académica. El proyecto integra ambos dominios por decisión del usuario, aunque el enunciado del examen se centra en inventarios.
 
 ## Problemas habituales
 
@@ -184,3 +184,18 @@ El flujo `.github/workflows/ci.yml` ejecuta análisis, pruebas y compilación we
 ## Procedencia
 
 La base inicial procede del [material de clase de Alex García](https://github.com/alegarciaaitec/app-mantenimiento). Este repositorio inicia un historial propio a partir de su importación; se conserva el crédito del material original en [PROCEDENCIA.md](PROCEDENCIA.md).
+
+## Publicación web en Render
+
+La app Flutter se publica como **Static Site** y consume la API existente; ambos módulos comparten esa API y su base de datos.
+
+- Repositorio: `avileslucasluis-coder/App-mantenimiento`.
+- Rama: `feat/gestion-integrada`.
+- Build Command: `bash scripts/build-render.sh`.
+- Publish Directory: `build/web`.
+- Variable `API_URL`: `https://api-mantenimiento-p7k1.onrender.com`.
+- Variable `SKIP_INSTALL_DEPS`: `true`.
+
+El script instala Flutter 3.44.4 y compila en modo release. `render.yaml` permite crear el sitio mediante Blueprint. El cliente solo recibe la URL pública de la API; no se deben colocar contraseñas de PostgreSQL ni JWT_SECRET en el sitio estático.
+
+Cuando Render asigne el dominio del sitio, agregar ese origen HTTPS a `CORS_ORIGINS` **del servicio de la API**, conservando `http://localhost:5173`, separados por una coma. Volver a desplegar la API para aplicar el cambio. La ruta de movimientos es `/#/movimientos` y requiere iniciar sesión.
