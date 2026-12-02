@@ -159,7 +159,7 @@ La integración local está implementada y las pruebas descritas pasaron. La com
 
 Se consultaron los dos Figma en modo público y se reutilizó la base del curso. La lectura detallada del diseño mediante la integración sigue pendiente de autenticación; no se afirma una reproducción exacta de todas las pantallas.
 
-La API está publicada en https://api-mantenimiento-p7k1.onrender.com y su endpoint /health confirmó acceso a PostgreSQL el 30 de noviembre de 2026. La publicación web de Flutter está en preparación; todavía no se ha publicado un APK como Release ni completado toda la rúbrica académica. El proyecto integra ambos dominios por decisión del usuario, aunque el enunciado del examen se centra en inventarios.
+La API está publicada en https://api-mantenimiento-p7k1.onrender.com y su endpoint /health confirmó acceso a PostgreSQL el 30 de noviembre de 2026. La web Flutter está publicada en [Inventarios](https://inventarios-mantenimiento-web.onrender.com/#/login). Todavía no se ha publicado un APK como Release ni completado toda la rúbrica académica. El proyecto integra ambos dominios por decisión del usuario, aunque el enunciado del examen se centra en inventarios.
 
 ## Problemas habituales
 
@@ -198,7 +198,18 @@ La app Flutter se publica como **Static Site** y consume la API existente; ambos
 
 El script instala Flutter 3.44.4 y compila en modo release. `render.yaml` permite crear el sitio mediante Blueprint. El cliente solo recibe la URL pública de la API; no se deben colocar contraseñas de PostgreSQL ni JWT_SECRET en el sitio estático.
 
-Cuando Render asigne el dominio del sitio, agregar ese origen HTTPS a `CORS_ORIGINS` **del servicio de la API**, conservando `http://localhost:5173`, separados por una coma. Volver a desplegar la API para aplicar el cambio. La ruta de movimientos es `/#/movimientos` y requiere iniciar sesión.
+El dominio publicado es `https://inventarios-mantenimiento-web.onrender.com`. Ese origen debe permanecer en `CORS_ORIGINS` **del servicio de la API**, conservando los demás orígenes necesarios separados por comas. Si cambia el dominio, actualizar esta variable y volver a desplegar la API. La ruta de movimientos es `/#/movimientos` y requiere iniciar sesión.
+
+La comprobación del 2 de diciembre de 2026 confirmó las cuatro categorías de referencia (Herramientas, Eléctricos, Seguridad y Plomería) y estos datos en la web de producción:
+
+| Código | Producto | Precio | Stock |
+| --- | --- | ---: | ---: |
+| HER-0012 | Taladro percutor 650W | 48.90 | 24 |
+| ELE-0031 | Cable eléctrico 12 AWG (rollo) | 62.00 | 4 |
+| EPP-0007 | Casco de seguridad | 12.50 | 0 |
+| EPP-0015 | Guantes de nitrilo (caja) | 9.75 | 56 |
+
+Esta tabla documenta una verificación puntual; los movimientos posteriores pueden cambiar las existencias. No volver a cargar estos productos como parte del despliegue. Esta comprobación de datos no certifica equivalencia visual píxel por píxel con Figma.
 
 
 ### Adaptación visual de Inventarios
