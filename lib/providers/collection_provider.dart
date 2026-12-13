@@ -5,8 +5,14 @@ import '../data/repositories/repositories.dart';
 class CollectionProvider extends ChangeNotifier {
   CollectionProvider(this.repository);
   final GestionRepository repository;
-  List<Registro> registros = [];
-  Map<String, dynamic> filtros = {};
+  List<Registro> _registros = const [];
+  List<Registro> get registros => _registros;
+  Map<String, dynamic> _filtros = const {};
+  Map<String, dynamic> get filtros => _filtros;
+  set filtros(Map<String, dynamic> value) {
+    _filtros = Map.unmodifiable(value);
+  }
+
   int pagina = 1;
   int total = 0;
   int paginas = 0;
@@ -37,7 +43,7 @@ class CollectionProvider extends ChangeNotifier {
         'limit': 20,
       });
       if (_disposed || request != _request) return;
-      registros = result.registros;
+      _registros = List.unmodifiable(result.registros);
       total = result.total;
       paginas = result.paginas;
     } catch (e) {
@@ -76,7 +82,7 @@ class CollectionProvider extends ChangeNotifier {
 
   void limpiar() {
     ++_request;
-    registros = [];
+    _registros = const [];
     filtros = {};
     pagina = 1;
     total = 0;
