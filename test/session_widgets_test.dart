@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:app_mantenimiento/app.dart';
-import 'package:app_mantenimiento/providers/session_provider.dart';
-import 'package:app_mantenimiento/ui/pages/login_page.dart';
-import 'package:app_mantenimiento/ui/organisms/estado_view.dart';
+import 'package:inventarios_app/app.dart';
+import 'package:inventarios_app/providers/session_provider.dart';
+import 'package:inventarios_app/ui/pages/login_page.dart';
+import 'package:inventarios_app/ui/organisms/estado_view.dart';
 import 'providers_test.dart';
 
 void main() {

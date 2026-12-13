@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app_mantenimiento/data/models/registro.dart';
-import 'package:app_mantenimiento/data/repositories/gestion_repository.dart';
-import 'package:app_mantenimiento/data/repositories/session_repository.dart';
-import 'package:app_mantenimiento/data/repositories/api_client.dart';
-import 'package:app_mantenimiento/providers/collection_provider.dart';
-import 'package:app_mantenimiento/providers/session_provider.dart';
+import 'package:inventarios_app/data/models/registro.dart';
+import 'package:inventarios_app/data/repositories/gestion_repository.dart';
+import 'package:inventarios_app/data/repositories/session_repository.dart';
+import 'package:inventarios_app/data/repositories/api_client.dart';
+import 'package:inventarios_app/providers/collection_provider.dart';
+import 'package:inventarios_app/providers/session_provider.dart';
 
 class FakeRepository implements GestionRepository {
   final calls = <Map<String, dynamic>>[];

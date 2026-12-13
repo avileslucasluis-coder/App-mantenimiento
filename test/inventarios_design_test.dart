@@ -1,6 +1,6 @@
-import 'package:app_mantenimiento/core/theme/theme.dart';
-import 'package:app_mantenimiento/ui/organisms/organisms.dart';
-import 'package:app_mantenimiento/ui/templates/templates.dart';
+import 'package:inventarios_app/core/theme/theme.dart';
+import 'package:inventarios_app/ui/organisms/organisms.dart';
+import 'package:inventarios_app/ui/templates/templates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

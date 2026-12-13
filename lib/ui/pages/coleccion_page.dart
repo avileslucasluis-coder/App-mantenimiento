@@ -375,124 +375,98 @@ class _ColeccionPageState extends State<ColeccionPage> {
   );
 }
 
-class SelectorRegistros extends StatefulWidget {
+class SelectorRegistros extends StatelessWidget {
   const SelectorRegistros({super.key, required this.modulo});
   final Modulo modulo;
-  @override
-  State<SelectorRegistros> createState() => SelectorRegistrosState();
-}
-
-class SelectorRegistrosState extends State<SelectorRegistros> {
-  late Future<Pagina> _future;
-  int _page = 1;
-  String _search = '';
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  void _load() {
-    _future = context.read<GestionScope>().of(widget.modulo).repository.listar({
-      'page': _page,
-      'limit': 20,
-      'search': _search,
-    });
-  }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.modulo.titulo),
-    content: SizedBox(
-      width: 450,
-      height: 400,
-      child: Column(
-        children: [
-          TextField(
-            decoration: const InputDecoration(
-              labelText: 'Buscar',
-              suffixIcon: Icon(Icons.search),
-            ),
-            onSubmitted: (v) => setState(() {
-              _search = v;
-              _page = 1;
-              _load();
-            }),
-          ),
-          Expanded(
-            child: FutureBuilder<Pagina>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return EstadoView(
-                    titulo: 'No se pudo cargar',
-                    mensaje: 'Vuelve a intentarlo.',
-                    onRetry: () => setState(_load),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final page = snapshot.data!;
-                return Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          for (final item in page.registros)
-                            ListTile(
-                              title: Text(item.nombre),
-                              subtitle: item.codigo.isEmpty
-                                  ? null
-                                  : Text(item.codigo),
-                              onTap: () => Navigator.pop(context, item.id),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (context) =>
+        context.read<GestionScope>().of(modulo).selector()..cargar(),
+    child: Consumer<CollectionProvider>(
+      builder: (context, page, _) => AlertDialog(
+        title: Text(modulo.titulo),
+        content: SizedBox(
+          width: 450,
+          height: 400,
+          child: Column(
+            children: [
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Buscar',
+                  suffixIcon: Icon(Icons.search),
+                ),
+                onSubmitted: (v) => page.cargar(filtros: {'search': v.trim()}),
+              ),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    if (page.error != null) {
+                      return EstadoView(
+                        titulo: 'No se pudo cargar',
+                        mensaje: page.error!,
+                        onRetry: () => page.cargar(),
+                      );
+                    }
+                    if (page.cargando) return const SkeletonCard();
+                    if (page.registros.isEmpty) {
+                      return const Center(child: Text('Sin resultados'));
+                    }
+                    return Column(
                       children: [
-                        IconButton(
-                          onPressed: _page > 1
-                              ? () => setState(() {
-                                  _page--;
-                                  _load();
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_left),
+                        Expanded(
+                          child: ListView(
+                            children: [
+                              for (final item in page.registros)
+                                ListTile(
+                                  title: Text(item.nombre),
+                                  subtitle: item.codigo.isEmpty
+                                      ? null
+                                      : Text(item.codigo),
+                                  onTap: () => Navigator.pop(context, item.id),
+                                ),
+                            ],
+                          ),
                         ),
-                        Text(
-                          '$_page / ${page.paginas == 0 ? 1 : page.paginas}',
-                        ),
-                        IconButton(
-                          onPressed: _page < page.paginas
-                              ? () => setState(() {
-                                  _page++;
-                                  _load();
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_right),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            IconButton(
+                              onPressed: page.pagina > 1
+                                  ? () => page.cargar(page: page.pagina - 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_left),
+                            ),
+                            Text(
+                              '${page.pagina} / ${page.paginas == 0 ? 1 : page.paginas}',
+                            ),
+                            IconButton(
+                              onPressed: page.pagina < page.paginas
+                                  ? () => page.cargar(page: page.pagina + 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_right),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: const Text('Quitar filtro'),
           ),
         ],
       ),
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancelar'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.pop(context, ''),
-        child: const Text('Quitar filtro'),
-      ),
-    ],
   );
 }

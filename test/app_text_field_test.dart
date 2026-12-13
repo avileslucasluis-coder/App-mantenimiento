@@ -1,4 +1,4 @@
-import 'package:app_mantenimiento/ui/atoms/atoms.dart';
+import 'package:inventarios_app/ui/atoms/atoms.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
