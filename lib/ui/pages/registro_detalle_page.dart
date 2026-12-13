@@ -185,11 +185,27 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                         ),
                       ),
                     FilledButton.icon(
-                      onPressed: () => context.push(
-                        '/movimientos/nuevo?producto=${item.id}',
-                      ),
+                      onPressed: () async {
+                        await context.push(
+                          '/movimientos/nuevo?producto=${item.id}',
+                        );
+                        if (mounted) setState(_load);
+                      },
                       icon: const Icon(Icons.swap_vert),
                       label: const Text('Registrar movimiento'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        context
+                            .read<GestionScope>()
+                            .of(Modulo.movimientos)
+                            .filtros = {
+                          'productoId': item.id,
+                        };
+                        context.go('/movimientos');
+                      },
+                      icon: const Icon(Icons.history),
+                      label: const Text('Ver historial'),
                     ),
                   ],
                 ),
