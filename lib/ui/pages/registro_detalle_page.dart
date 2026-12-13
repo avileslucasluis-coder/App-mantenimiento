@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/theme.dart';
 import '../../data/models/models.dart';
-import '../../data/repositories/repositories.dart';
+
 import '../../providers/providers.dart';
 import '../organisms/organisms.dart';
 import '../atoms/atoms.dart';
@@ -21,24 +21,26 @@ class RegistroDetallePage extends StatefulWidget {
 }
 
 class _RegistroDetallePageState extends State<RegistroDetallePage> {
-  late Future<Registro> _future;
+  late final RegistroProvider _detalle;
   bool _busy = false;
   @override
   void initState() {
     super.initState();
+    _detalle = RegistroProvider(context.read<GestionScope>().of(widget.modulo));
     _load();
   }
 
-  void _load() {
-    _future = context
-        .read<GestionScope>()
-        .of(widget.modulo)
-        .repository
-        .obtener(widget.id);
+  void _load() => _detalle.cargar(widget.id);
+
+  @override
+  void dispose() {
+    _detalle.dispose();
+    super.dispose();
   }
 
   Future<void> _action(bool cerrar) async {
-    final item = await _future;
+    final item = _detalle.registro;
+    if (item == null) return;
     if (!mounted) return;
     if (!await confirmar(
       context,
@@ -72,7 +74,7 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
       return;
     }
     if (cerrar) {
-      setState(_load);
+      _load();
     } else {
       context.go('/${widget.modulo.ruta}');
     }
@@ -94,7 +96,7 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                   ? null
                   : () async {
                       await context.push('/${modulo.ruta}/${widget.id}/editar');
-                      if (mounted) setState(_load);
+                      if (mounted) _load();
                     },
             ),
             IconButton(
@@ -106,23 +108,23 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
           if (modulo != Modulo.productos)
             IconButton(
               tooltip: 'Actualizar',
-              onPressed: () => setState(_load),
+              onPressed: () => _load(),
               icon: const Icon(Icons.refresh),
             ),
         ],
       ),
-      body: FutureBuilder<Registro>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+      body: ListenableBuilder(
+        listenable: _detalle,
+        builder: (context, _) {
+          if (_detalle.error != null) {
             return EstadoView(
               titulo: 'No se pudo cargar',
-              mensaje: mensajeError(snapshot.error!),
-              onRetry: () => setState(_load),
+              mensaje: _detalle.error!,
+              onRetry: () => _load(),
             );
           }
-          if (!snapshot.hasData) return const SkeletonCard();
-          final item = snapshot.data!;
+          if (_detalle.registro == null) return const SkeletonCard();
+          final item = _detalle.registro!;
           if (modulo == Modulo.productos) {
             final values = <String, String>{
               'Categoría': item.relacionado('categoria', 'nombre'),
@@ -189,7 +191,7 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                         await context.push(
                           '/movimientos/nuevo?producto=${item.id}',
                         );
-                        if (mounted) setState(_load);
+                        if (mounted) _load();
                       },
                       icon: const Icon(Icons.swap_vert),
                       label: const Text('Registrar movimiento'),
@@ -303,7 +305,7 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                                   await context.push(
                                     '/${modulo.ruta}/${item.id}/editar',
                                   );
-                                  if (mounted) setState(_load);
+                                  if (mounted) _load();
                                 },
                           icon: const Icon(Icons.edit_outlined),
                           label: const Text('Editar'),
@@ -323,7 +325,7 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                                   await context.push(
                                     '/movimientos/nuevo?orden=${item.id}',
                                   );
-                                  if (mounted) setState(_load);
+                                  if (mounted) _load();
                                 },
                           icon: const Icon(Icons.inventory_2_outlined),
                           label: const Text('Usar repuestos'),

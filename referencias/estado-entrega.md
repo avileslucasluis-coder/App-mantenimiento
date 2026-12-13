@@ -25,12 +25,13 @@ amplían una aplicación existente y no certifican el cumplimiento completo de c
 3. Intentar retirar cinco unidades. Corregir a cuatro y confirmar la salida.
 4. Comprobar el stock agotado y las dos operaciones en el historial.
 5. Entrar como bodeguero y contrastar los permisos de edición y registro.
-6. Mostrar una orden de mantenimiento y explicar cómo se vincula una salida de repuestos.
+6. Volver al perfil de administrador, crear un equipo y abrir una orden de mantenimiento.
+7. Registrar otra entrada para reponer existencias. Desde la orden, registrar una salida y comprobar el vínculo en el historial.
 
-## Evidencias pendientes
+## Preparación de la sustentación
 
-- Comparar las pantallas con Figma y adjuntar capturas reales.
-- Completar la revisión del estado de formularios y detalles gestionado por Provider.
-- Configurar firma e icono propios, probar el APK en un dispositivo y publicar la Release.
-- Revisar las siguientes guías cuando estén disponibles y documentar la participación
-  real de cada integrante. Las comprobaciones automáticas no equivalen a una revisión humana.
+- Mostrar el historial de entradas y salidas y explicar por qué el stock solo cambia mediante movimientos.
+- Contrastar el acceso de ambos roles, cerrar y abrir la app y comprobar la persistencia de la sesión.
+- Explicar el recorrido de la solicitud desde el widget hasta el provider, el contrato de repositorio y Dio.
+- Identificar qué hizo cada integrante y qué pruebas ejecutó. La cuenta que fusionó un PR no acredita por sí sola su autoría.
+- Revisar las guías 06 a 09 cuando se publiquen y comparar cada pantalla con la copia de Figma.

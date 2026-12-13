@@ -1,4 +1,4 @@
-import 'package:app_mantenimiento/data/repositories/repositories.dart';
+import 'package:inventarios_app/data/repositories/repositories.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

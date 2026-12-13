@@ -1,5 +1,5 @@
 enum Modulo {
-  productos('productos', 'Inventario', 'Producto'),
+  productos('productos', 'Productos', 'Producto'),
   categorias('categorias', 'Categorías', 'Categoría'),
   equipos('equipos', 'Equipos', 'Equipo'),
   mantenimientos('mantenimientos', 'Mantenimientos', 'Orden'),

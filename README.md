@@ -1,6 +1,16 @@
-# Gestión integral: inventario y mantenimiento
+# Inventarios
 
-Aplicación Flutter para administrar productos, equipos y órdenes de mantenimiento desde una misma sesión. La API NestJS está en `C:\ejercicio en clase\api-mantenimiento` y persiste los datos con Prisma y PostgreSQL.
+Aplicación Flutter para consultar existencias, administrar categorías y registrar entradas y salidas. También permite relacionar el consumo de repuestos con órdenes de mantenimiento. El cliente usa la [API del equipo](https://github.com/avileslucasluis-coder/api-mantenimiento), desarrollada con NestJS, Prisma y PostgreSQL.
+
+[Descargar la versión Android](https://github.com/avileslucasluis-coder/App-mantenimiento/releases/tag/v1.0.0) · [API en Render](https://api-mantenimiento-p7k1.onrender.com) · [Estado del servicio](https://api-mantenimiento-p7k1.onrender.com/health)
+
+## Pantallas
+
+| Productos | Categorías | Movimientos |
+| --- | --- | --- |
+| ![Productos y existencias](docs/capturas/productos.png) | ![Categorías del inventario](docs/capturas/categorias.png) | ![Historial de movimientos](docs/capturas/movimientos.png) |
+
+Flutter renderiza estas pantallas con datos de ejemplo locales. Para reproducirlas, ejecuta `flutter test tool/capturas.dart` desde la raíz del proyecto.
 
 ## Qué puedes hacer
 
@@ -134,9 +144,11 @@ flutter test
 flutter build web --dart-define=API_URL=http://localhost:3000
 ```
 
-Las 24 pruebas de Flutter cubren carga, filtros, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
+Las 46 pruebas de Flutter cubren carga, filtros, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
 
-Para verificar la integración real, deja la API encendida y ejecuta en su carpeta:
+El detalle tiene su propio `RegistroProvider`. El formulario usa `FormularioProvider` para conservar las referencias elegidas y descartar respuestas tardías. Los selectores consultan una colección independiente para conservar la página y los filtros de la pantalla principal.
+
+Para verificar la integración, sigue las instrucciones de la API para una instancia local y una base PostgreSQL de pruebas terminada en `_test`. Habilita `TEST_ALLOW_WRITES=1` solo en ese entorno y ejecuta en la carpeta de la API
 
 ```powershell
 npm run test:integration
@@ -151,15 +163,17 @@ flutter build web --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.
 flutter build apk --release --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.com
 ```
 
-La salida web está en `build/web`; el APK, en `build/app/outputs/flutter-apk/app-release.apk`. Antes de distribuir el APK debes configurar una firma propia: la plantilla Android todavía usa firma debug para release. No subas claves de firma al repositorio.
+El archivo Android se genera en `build/app/outputs/flutter-apk/app-release.apk`. La versión es `1.0.0+1`, con nombre visible Inventarios e identificador Android `ec.aitec.app_mantenimiento`. La salida web queda en `build/web`.
 
-## Estado y pendientes
+### Firma de Android
 
-La integración local está implementada y las pruebas descritas pasaron. La compilación web se verificó. La revisión visual en navegador local quedó bloqueada por la disponibilidad de la herramienta; no se ha verificado el APK en un dispositivo.
+El responsable de la publicación debe conservar una copia segura de la clave y las contraseñas. Para actualizar la aplicación instalada se necesita la misma firma y un código de versión superior. Para desarrollo local basta con la compilación de depuración.
 
-Se consultaron los dos Figma en modo público y se reutilizó la base del curso. La lectura detallada del diseño mediante la integración sigue pendiente de autenticación; no se afirma una reproducción exacta de todas las pantallas.
+Gradle busca `android/key.properties` o, en su ausencia, `~/.android/inventarios-release/key.properties`. Define `storeFile` con la ruta absoluta del almacén, `keyAlias`, `storePassword` y `keyPassword`. Mantén el almacén fuera del repositorio. La compilación de publicación requiere credenciales de firma propias.
 
-La API está publicada en https://api-mantenimiento-p7k1.onrender.com y su endpoint /health confirmó acceso a PostgreSQL el 30 de noviembre de 2026. La web Flutter está publicada en [Inventarios](https://inventarios-mantenimiento-web.onrender.com/#/login). Todavía no se ha publicado un APK como Release ni completado toda la rúbrica académica. El proyecto integra ambos dominios por decisión del usuario, aunque el enunciado del examen se centra en inventarios.
+## Demostración
+
+Consulta la [guía de pruebas y tareas](referencias/estado-entrega.md). Antes de la sesión abre el enlace de estado y espera a que la API responda. Para las operaciones que cambian existencias utiliza datos de prueba en una instancia aislada.
 
 ## Problemas habituales
 
@@ -171,15 +185,13 @@ La API está publicada en https://api-mantenimiento-p7k1.onrender.com y su endpo
 - **Lista vacía:** revisa búsqueda y filtros. El historial de un equipo o producto aplica un filtro al módulo correspondiente.
 
 
-## Referencias visuales recibidas
+## Diseño
 
-Se recibieron capturas del Figma de inventarios y los átomos de mantenimiento. El tema claro utiliza colores extraídos de esas imágenes: fondo #F4FBF8, tarjetas #EFF5F2, navegación #E9EFEC y contenedores #9FF2E1. Las pantallas de equipos y órdenes conservan la semilla azul #0B5FA5; inventario usa #00695C. El tema oscuro se selecciona desde el perfil y se deriva de esas semillas con Material 3: no se recibieron capturas de una paleta oscura para certificar sus valores exactos.
-
-Se ajustaron acceso, tarjetas de producto, badges, búsqueda y estilos compartidos. La navegación integrada, detalles, formularios y perfil todavía requieren una comparación completa con las capturas; no se considera terminada la reproducción visual exacta. La contraseña sigue requiriendo 10 caracteres para mantener coherencia con la API, aunque la referencia muestra 8.
+El tema claro y el oscuro comparten la semilla Material 3 `#00695C`. El tema claro ajusta superficies y colores de estado al prototipo. La distribución se adapta al ancho del dispositivo. Sigue pendiente la comparación completa de pantallas con Figma.
 
 ## Automatización
 
-El flujo `.github/workflows/ci.yml` ejecuta análisis, pruebas y compilación web en cada push o Pull Request. Está preparado localmente; su ejecución en GitHub se verificará cuando el proyecto se publique en el repositorio propio. La dirección local usada en esa compilación solo sirve para verificar el build, no es una entrega de producción.
+El flujo `.github/workflows/ci.yml` ejecuta análisis, pruebas y compilación web en cada push o Pull Request. La dirección local usada en esa compilación solo sirve para verificar el build, no es una entrega de producción.
 
 ## Procedencia
 
