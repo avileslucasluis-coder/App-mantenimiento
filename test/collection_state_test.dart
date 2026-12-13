@@ -5,6 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'providers_test.dart' show FakeRepository;
 
 void main() {
+  test('abrir el historial desde otra página comienza en la primera', () async {
+    final repo = FakeRepository();
+    final provider = MovimientosProvider(repo);
+    addTearDown(provider.dispose);
+    await provider.cargar(page: 3);
+    provider.filtros = {'productoId': 'p1'};
+    await provider.cargar();
+    expect(repo.calls.last, {'productoId': 'p1', 'page': 1, 'limit': 20});
+  });
+
   test(
     'la lista publicada no comparte mutabilidad con el repositorio',
     () async {

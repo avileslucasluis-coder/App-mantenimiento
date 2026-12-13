@@ -11,6 +11,7 @@ class CollectionProvider extends ChangeNotifier {
   Map<String, dynamic> get filtros => _filtros;
   set filtros(Map<String, dynamic> value) {
     _filtros = Map.unmodifiable(value);
+    pagina = 1;
   }
 
   int pagina = 1;
@@ -29,7 +30,6 @@ class CollectionProvider extends ChangeNotifier {
     if (_disposed) return;
     if (filtros != null) {
       this.filtros = filtros;
-      pagina = 1;
     }
     pagina = page ?? pagina;
     final request = ++_request;
