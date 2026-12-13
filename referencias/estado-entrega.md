@@ -1,27 +1,36 @@
-# Estado de revisión de la entrega
+# Estado de la entrega de Inventarios
 
-Se mantienen Inventarios y Mantenimiento al mismo nivel por decisión del proyecto. Esto difiere del enunciado de Inventarios y debe explicarse al docente.
+## Verificación del 13 de diciembre de 2026
 
-## Comprobado localmente
+Se aplicaron juntos los cambios de los PR #3 a #9 en una copia temporal basada
+en f2a0d6a. Flutter no encontró incidencias y las 42 pruebas pasaron.
+Los resultados describen esa copia. Cada PR se revisa por separado antes de integrarlo.
 
-- Flutter: análisis sin avisos y 24 pruebas aprobadas.
-- API: lint sin errores, 12 pruebas unitarias y ocho pruebas e2e aprobadas.
-- Suite HTTP adicional de ocho escenarios implementada, incluyendo stock insuficiente y concurrencia; ejecutada durante la integración inicial.
-- Providers por entidad y sesión, registrados en la raíz; contratos de repositorio.
-- Tema claro, oscuro y sistema seleccionables desde perfil.
-- Errores Dio traducidos a ApiException en los repositorios.
-- Confirmación de guardado y registro de movimientos.
-- Flujos de CI aprobados en ambos repositorios. Los cambios posteriores vuelven a ejecutar las verificaciones.
+| Guía publicada | Mejora comprobada | PR |
+| --- | --- | --- |
+| tarea-01-tema | Identidad Material 3 compartida | #3 |
+| tarea-02-atomos | Autocompletado y sugerencias en campos de acceso | #4 |
+| tarea-03-prototipo | Historial por producto y actualización del stock | #5 |
+| tarea-04-provider | Listas y filtros protegidos contra mutación externa | #6 |
+| tarea-05-dio-categorias | Código HTTP y tiempos de espera de Dio | #7 |
 
-## Pendientes que no deben presentarse como terminados
+Los PR #8 y #9 cubren respuestas tardías de sesión y validación de salidas.
+Las guías 06 a 09 aún no estaban publicadas durante la revisión. Estos cambios
+amplían una aplicación existente y no certifican el cumplimiento completo de cada guía.
 
-- Comparación visual completa con ambos Figma; la paleta oscura no tiene captura de referencia.
-- Formularios y detalles todavía usan estado local para algunos datos cargados.
-- Confirmación al descartar cambios del formulario.
-- RLS, revisión completa de seguridad y colección Bruno.
-- APK release con firma propia, icono propio y prueba de instalación.
-- API pública en Render y URL real documentada.
-- Capturas de la app ejecutándose, distintas de las referencias Figma.
-- Repositorios propios, historial real de tareas y PRs, Release de GitHub.
+## Demostración con datos de prueba
 
-No se reconstruirá un historial ficticio de tareas ni se declararán aprobadas verificaciones que no se han ejecutado.
+1. Acceder como administrador y crear una categoría y un producto.
+2. Registrar una entrada de cuatro unidades. Volver al detalle y consultar el historial.
+3. Intentar retirar cinco unidades. Corregir a cuatro y confirmar la salida.
+4. Comprobar el stock agotado y las dos operaciones en el historial.
+5. Entrar como bodeguero y contrastar los permisos de edición y registro.
+6. Mostrar una orden de mantenimiento y explicar cómo se vincula una salida de repuestos.
+
+## Evidencias pendientes
+
+- Comparar las pantallas con Figma y adjuntar capturas reales.
+- Completar la revisión del estado de formularios y detalles gestionado por Provider.
+- Configurar firma e icono propios, probar el APK en un dispositivo y publicar la Release.
+- Revisar las siguientes guías cuando estén disponibles y documentar la participación
+  real de cada integrante. Las comprobaciones automáticas no equivalen a una revisión humana.
