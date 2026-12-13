@@ -13,8 +13,14 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onChanged,
     this.suffixIcon,
+    this.autofillHints,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
   });
 
+  final Iterable<String>? autofillHints;
+  final bool autocorrect;
+  final bool enableSuggestions;
   final Widget? suffixIcon;
   final String label;
   final TextEditingController? controller;
@@ -29,6 +35,9 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      autofillHints: autofillHints,
+      autocorrect: autocorrect,
+      enableSuggestions: enableSuggestions,
       validator: validator,
       obscureText: obscure,
       keyboardType: keyboardType,

@@ -85,6 +85,7 @@ class _LoginPageState extends State<LoginPage> {
                       AppTextField(
                         label: 'Nombre',
                         controller: _nombre,
+                        autofillHints: const [AutofillHints.name],
                         validator: (v) => (v?.trim().length ?? 0) < 2
                             ? 'Escribe tu nombre.'
                             : null,
@@ -95,6 +96,8 @@ class _LoginPageState extends State<LoginPage> {
                       label: 'Correo',
                       suffixIcon: const Icon(Icons.email),
                       controller: _email,
+                      autofillHints: const [AutofillHints.username],
+                      autocorrect: false,
                       keyboardType: TextInputType.emailAddress,
                       validator: (v) =>
                           !RegExp(
@@ -107,6 +110,13 @@ class _LoginPageState extends State<LoginPage> {
                     AppTextField(
                       label: 'Contraseña',
                       controller: _password,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      autofillHints: [
+                        widget.registro
+                            ? AutofillHints.newPassword
+                            : AutofillHints.password,
+                      ],
                       obscure: _obscure,
                       suffixIcon: IconButton(
                         tooltip: _obscure
