@@ -8,10 +8,10 @@ abstract final class AppTheme {
 
   static ThemeData build(Brightness brightness, {bool mantenimiento = false}) {
     var colors = ColorScheme.fromSeed(
-      seedColor: mantenimiento ? const Color(0xFF0B5FA5) : seed,
+      seedColor: seed,
       brightness: brightness,
     );
-    if (!mantenimiento && brightness == Brightness.light) {
+    if (brightness == Brightness.light) {
       colors = colors.copyWith(
         primary: const Color(0xFF006B5E),
         onPrimary: Colors.white,
