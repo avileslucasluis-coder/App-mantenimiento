@@ -19,7 +19,9 @@ void main() {
             );
           }),
           throwsA(
-            isA<ApiException>().having((e) => e.message, 'mensaje', isNotEmpty),
+            isA<ApiException>()
+                .having((e) => e.message, 'mensaje', isNotEmpty)
+                .having((e) => e.statusCode, 'estado HTTP', status),
           ),
         );
       },

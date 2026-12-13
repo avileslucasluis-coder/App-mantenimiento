@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message);
+  const ApiException(this.message, {this.statusCode});
+  final int? statusCode;
   final String message;
   @override
   String toString() => message;
@@ -29,7 +30,8 @@ String mensajeError(Object error) {
     _ =>
       error.type == DioExceptionType.connectionError ||
               error.type == DioExceptionType.connectionTimeout ||
-              error.type == DioExceptionType.receiveTimeout
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.sendTimeout
           ? 'No se pudo conectar con el servidor. Revisa la conexión y reintenta.'
           : 'El servidor no pudo completar la operación.',
   };
@@ -70,7 +72,10 @@ class ApiClient {
     try {
       return await operation();
     } on DioException catch (error) {
-      throw ApiException(mensajeError(error));
+      throw ApiException(
+        mensajeError(error),
+        statusCode: error.response?.statusCode,
+      );
     }
   }
 
