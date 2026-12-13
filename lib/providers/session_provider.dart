@@ -19,24 +19,27 @@ class SessionProvider extends ChangeNotifier {
     final version = _version;
     try {
       final user = await repository.restaurar();
-      if (version == _version) usuario = user;
+      if (!_disposed && version == _version) usuario = user;
     } catch (e) {
-      error = mensajeError(e);
+      if (!_disposed && version == _version) error = mensajeError(e);
     }
     iniciando = false;
     _notify();
   }
 
   Future<bool> ingresar(String email, String password, {String? nombre}) async {
-    if (ocupado) return false;
+    if (_disposed || ocupado) return false;
+    final version = ++_version;
     ocupado = true;
     error = null;
     _notify();
     try {
-      usuario = await repository.ingresar(email, password, nombre: nombre);
+      final user = await repository.ingresar(email, password, nombre: nombre);
+      if (_disposed || version != _version) return false;
+      usuario = user;
       return true;
     } catch (e) {
-      error = mensajeError(e);
+      if (!_disposed && version == _version) error = mensajeError(e);
       return false;
     } finally {
       ocupado = false;
