@@ -37,6 +37,7 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
   bool _confirmando = false;
   bool _salir = false;
   int? _stock;
+  int _productRequest = 0;
   Future<void> _cancelar() async {
     if (_confirmando || _provider.guardando) return;
     _confirmando = true;
@@ -80,20 +81,31 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
   }
 
   Future<void> _loadProducto(String id) async {
+    final request = ++_productRequest;
+    if (_references.containsKey('productoId')) {
+      setState(() {
+        _references.remove('productoId');
+        _labels.remove('productoId');
+        _stock = null;
+      });
+    }
     try {
       final item = await context
           .read<GestionScope>()
           .of(Modulo.productos)
           .repository
           .obtener(id);
-      if (!mounted) return;
+      if (!mounted || request != _productRequest) return;
       setState(() {
         _references['productoId'] = id;
         _labels['productoId'] = item.nombre;
         _stock = item.stock;
+        _error = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = mensajeError(e));
+      if (mounted && request == _productRequest) {
+        setState(() => _error = mensajeError(e));
+      }
     }
   }
 
@@ -168,6 +180,12 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
           if (key != 'precio' && (n != n.roundToDouble() || n > 1000000)) {
             return 'Usa un entero de hasta 1 000 000.';
           }
+          if (key == 'cantidad' &&
+              _tipo == 'SALIDA' &&
+              _stock != null &&
+              n > _stock!) {
+            return 'Stock insuficiente. Disponible: $_stock.';
+          }
           if (key == 'precio' &&
               (n > 9999999999 ||
                   (n * 100 - (n * 100).round()).abs() > 0.00001)) {
@@ -209,6 +227,11 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
                 builder: (_) => SelectorRegistros(modulo: modulo),
               );
               if (id == null || !mounted) return;
+              if (key == 'productoId' && id.isNotEmpty) {
+                await _loadProducto(id);
+                if (state.mounted) state.didChange(_references[key]);
+                return;
+              }
               if (id.isEmpty) {
                 setState(() {
                   _references.remove(key);
