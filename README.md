@@ -217,3 +217,13 @@ Esta tabla documenta una verificación puntual; los movimientos posteriores pued
 Las capturas del diseño del examen guían la navegación Productos / Categorías / Movimientos / Perfil, el perfil por rol, los estados de lista y los formularios. Equipos, órdenes, apariencia y galería se abren desde el menú del perfil. El formulario de producto conserva la unidad existente al editar; los productos nuevos usan `unidad`. El detalle permite abrir el registro de movimiento con el producto seleccionado.
 
 Las contraseñas mantienen el mínimo de 10 caracteres exigido por la API (la referencia gráfica muestra 8). La comparación exacta de medidas y los estados restantes queda pendiente de las referencias adicionales. No se ha verificado equivalencia píxel por píxel.
+
+### Tarea 01: identidad visual compartida
+
+La rama `tarea-01-tema` unifica Inventarios y Mantenimiento bajo la semilla
+Material 3 `#00695C`, tanto en modo claro como oscuro. El modo claro conserva
+la paleta del diseño Figma. Esta es una mejora sobre el proyecto ya integrado;
+no representa una reconstrucción del historial de clases.
+
+Validación: `flutter analyze` y `flutter test`. Las pruebas de tema comprueban
+la misma identidad entre módulos y la conservación de la paleta de referencia.
