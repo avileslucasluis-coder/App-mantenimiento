@@ -51,4 +51,42 @@ void main() {
       );
     }
   });
+  testWidgets('al confirmar una salida el conflicto conserva los campos', (
+    tester,
+  ) async {
+    final client = ApiClient('http://localhost');
+    final scope = GestionScope(client);
+    scope.of(Modulo.productos).dispose();
+    scope.providers[Modulo.productos] = ProductosProvider(StockRepo());
+    scope.of(Modulo.movimientos).dispose();
+    scope.providers[Modulo.movimientos] = MovimientosProvider(
+      FakeRepository()..conflict = true,
+    );
+    addTearDown(() {
+      scope.dispose();
+      client.dispose();
+    });
+    await tester.pumpWidget(
+      Provider.value(
+        value: scope,
+        child: const MaterialApp(
+          home: RegistroFormPage(modulo: Modulo.movimientos, productoId: 'p1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salida'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '3');
+    await tester.enterText(find.byType(TextFormField).last, 'Entrega');
+    await tester.ensureVisible(find.text('Registrar'));
+    await tester.tap(find.text('Registrar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Registrar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('Entrega'), findsOneWidget);
+    expect(find.textContaining('Stock insuficiente'), findsWidgets);
+  });
 }

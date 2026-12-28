@@ -31,6 +31,15 @@ class ApiGestionRepository implements GestionRepository {
   @override
   Future<Registro> guardar(Map<String, dynamic> datos, {String? id}) =>
       client.ejecutar(() async {
+        if (modulo == Modulo.movimientos) {
+          if (id != null) {
+            throw const ApiException('Los movimientos no se editan.');
+          }
+          datos = Map.of(datos);
+          if ((datos['motivo'] as String?)?.trim().isEmpty ?? true) {
+            datos.remove('motivo');
+          }
+        }
         final response = id == null
             ? await client.dio.post(path, data: datos)
             : await client.dio.patch('$path/$id', data: datos);
@@ -39,6 +48,9 @@ class ApiGestionRepository implements GestionRepository {
 
   @override
   Future<void> eliminar(String id) => client.ejecutar(() async {
+    if (modulo == Modulo.movimientos) {
+      throw const ApiException('Los movimientos no se eliminan.');
+    }
     await client.dio.delete('$path/$id');
   });
 

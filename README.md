@@ -251,3 +251,9 @@ Un 401 indica credenciales inválidas o una sesión vencida. Un 403 significa qu
 En Android se usa almacenamiento seguro en lugar de preferencias generales porque el token permite actuar como el usuario. Ocultar los controles administrativos mejora la interfaz, pero cada solicitud requiere autorización en la API. El router escucha los cambios mediante `refreshListenable` y vuelve a evaluar las rutas sin navegación manual desde el formulario.
 
 El perfil de bodega permite registrar movimientos y consultar el inventario. Las altas y ediciones de productos y categorías requieren ADMIN. El servidor exige contraseñas de al menos diez caracteres.
+
+## Tarea 08 · Movimientos
+
+El historial conserva cada entrada y salida. Para corregir un error se registra un movimiento compensatorio con su motivo. El servidor actualiza el saldo dentro de la misma transacción que inserta el movimiento. La app recarga el producto y el listado después del registro.
+
+El saldo de la pantalla puede quedar desactualizado si otra persona retira unidades antes de la confirmación. Por eso se comprueba el 409 incluso si el formulario validó la cantidad. El usuario conserva los datos y puede corregirlos. ADMIN y BODEGUERO pueden registrar movimientos.

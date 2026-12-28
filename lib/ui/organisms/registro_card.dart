@@ -17,8 +17,10 @@ String tituloRegistro(Registro item, Modulo modulo) => switch (modulo) {
   _ => item.nombre,
 };
 
-String fechaCorta(String value) {
-  final date = DateTime.tryParse(value)?.toLocal();
+String fechaCorta(String value) =>
+    _fechaLocal(DateTime.tryParse(value)?.toLocal());
+
+String _fechaLocal(DateTime? date) {
   const meses = [
     'ene',
     'feb',
@@ -75,8 +77,7 @@ class RegistroCard extends StatelessWidget {
       ].where((v) => v.isNotEmpty).join(' · '),
       Modulo.mantenimientos =>
         '${item.texto('tipo') == 'PREVENTIVO' ? 'Preventivo' : 'Correctivo'} · ${fechaCorta(item.texto('fecha'))}',
-      Modulo.movimientos =>
-        '${item.texto('motivo')} · ${fechaCorta(item.texto('fecha'))}',
+      Modulo.movimientos => '',
       Modulo.categorias => item.texto('descripcion'),
     };
     if (modulo == Modulo.productos) {
@@ -187,7 +188,8 @@ class RegistroCard extends StatelessWidget {
       );
     }
     if (modulo == Modulo.movimientos) {
-      final entrada = item.texto('tipo') == 'ENTRADA';
+      final movimiento = Movimiento.fromJson(item.datos);
+      final entrada = movimiento.tipo == TipoMovimiento.entrada;
       return Card(
         margin: const EdgeInsets.only(bottom: Spacing.md),
         child: ListTile(
@@ -203,15 +205,18 @@ class RegistroCard extends StatelessWidget {
             child: Icon(entrada ? Icons.arrow_downward : Icons.arrow_upward),
           ),
           title: Text(
-            tituloRegistro(item, modulo),
+            movimiento.producto,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           subtitle: Text(
-            subtitle,
+            [
+              if (movimiento.motivo.isNotEmpty) movimiento.motivo,
+              _fechaLocal(movimiento.fecha),
+            ].join(' · '),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           trailing: Text(
-            '${entrada ? '+' : '−'}${item.entero('cantidad')}',
+            '${entrada ? '+' : '−'}${movimiento.cantidad}',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: entrada ? cs.primary : cs.tertiary,
             ),
