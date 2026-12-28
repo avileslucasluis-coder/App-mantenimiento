@@ -15,7 +15,7 @@ Los resultados describen esa copia. Cada PR se revisa por separado antes de inte
 | tarea-05-dio-categorias | Código HTTP y tiempos de espera de Dio | #7 |
 
 Los PR #8 y #9 cubren respuestas tardías de sesión y validación de salidas.
-Las guías 06 a 09 aún no estaban publicadas durante la revisión. Estos cambios
+La clase 06 del repositorio de referencia cubre equipos. Las tareas de inventarios se deben contrastar con sus enunciados cuando estén disponibles. Estos cambios
 amplían una aplicación existente y no certifican el cumplimiento completo de cada guía.
 
 ## Demostración con datos de prueba

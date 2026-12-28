@@ -12,6 +12,10 @@ Aplicación Flutter para consultar existencias, administrar categorías y regist
 
 Flutter renderiza estas pantallas con datos de ejemplo locales. Para reproducirlas, ejecuta `flutter test tool/capturas.dart` desde la raíz del proyecto.
 
+## Equipos
+
+Desde Perfil abre Equipos. Busca por código, nombre, ubicación o marca y combina el filtro de categoría con Operativos o En mantenimiento. La marca y la categoría se pueden quitar al editar. El estado depende de las órdenes abiertas. Para probar estos cambios usa la API de la rama `filtros-equipos` con su migración aplicada en una base de pruebas. La versión Android 1.0.0 es anterior a este cambio.
+
 ## Qué puedes hacer
 
 - Crear categorías, productos y equipos como administrador.
@@ -144,7 +148,7 @@ flutter test
 flutter build web --dart-define=API_URL=http://localhost:3000
 ```
 
-Las 46 pruebas de Flutter cubren carga, filtros, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
+Las 47 pruebas de Flutter cubren carga, filtros combinados de equipos, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
 
 El detalle tiene su propio `RegistroProvider`. El formulario usa `FormularioProvider` para conservar las referencias elegidas y descartar respuestas tardías. Los selectores consultan una colección independiente para conservar la página y los filtros de la pantalla principal.
 
