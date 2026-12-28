@@ -218,15 +218,11 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
             if (item.codigo.isNotEmpty) 'Código': item.codigo,
             if (item.texto('descripcion').isNotEmpty)
               'Descripción': item.texto('descripcion'),
-            if (modulo == Modulo.productos) ...{
-              'Categoría': item.relacionado('categoria', 'nombre'),
-              'Stock':
-                  '${item.stock} ${item.texto('unidad')} · ${item.estadoStock}',
-              'Stock mínimo': item.texto('stockMinimo'),
-              'Precio unitario': '\$${item.texto('precio')}',
-            },
             if (modulo == Modulo.equipos) ...{
               'Ubicación': item.texto('ubicacion'),
+              if (item.texto('marca').isNotEmpty) 'Marca': item.texto('marca'),
+              if (item.texto('categoriaId').isNotEmpty)
+                'Categoría': item.relacionado('categoria', 'nombre'),
               'Estado': item.enMantenimiento ? 'En mantenimiento' : 'Operativo',
             },
             if (!modulo.maestro) ...{
@@ -337,18 +333,12 @@ class _RegistroDetallePageState extends State<RegistroDetallePage> {
                             label: const Text('Cerrar orden'),
                           ),
                       ],
-                      if (modulo == Modulo.productos ||
-                          modulo == Modulo.equipos)
+                      if (modulo == Modulo.equipos)
                         OutlinedButton.icon(
                           onPressed: () {
-                            final target = modulo == Modulo.productos
-                                ? Modulo.movimientos
-                                : Modulo.mantenimientos;
+                            const target = Modulo.mantenimientos;
                             context.read<GestionScope>().of(target).filtros = {
-                              modulo == Modulo.productos
-                                      ? 'productoId'
-                                      : 'equipoId':
-                                  item.id,
+                              'equipoId': item.id,
                             };
                             context.go('/${target.ruta}');
                           },

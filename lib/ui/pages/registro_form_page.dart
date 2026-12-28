@@ -96,7 +96,7 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
         'stockMinimo',
         'unidad',
       ],
-      if (widget.modulo == Modulo.equipos) 'ubicacion',
+      if (widget.modulo == Modulo.equipos) ...['ubicacion', 'marca'],
     ];
     for (final key in keys) {
       _field(key).text = item.texto(key);
@@ -234,6 +234,20 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
       data['unidad'] = _fields['unidad']?.text ?? 'unidad';
     }
     data.addAll(_datos.ids);
+    if (widget.modulo == Modulo.equipos) {
+      final original = _datos.registro;
+      if (data['marca'] == '') {
+        if (original?.texto('marca').isNotEmpty == true) {
+          data['marca'] = null;
+        } else {
+          data.remove('marca');
+        }
+      }
+      if (original?.texto('categoriaId').isNotEmpty == true &&
+          !data.containsKey('categoriaId')) {
+        data['categoriaId'] = null;
+      }
+    }
     if (!widget.modulo.maestro) data['tipo'] = _tipo;
     _confirmando = true;
     final movimiento = widget.modulo == Modulo.movimientos;
@@ -331,8 +345,16 @@ class _RegistroFormPageState extends State<RegistroFormPage> {
                                   if (modulo != Modulo.categorias)
                                     _input('codigo', 'Código', max: 50),
                                   _input('nombre', 'Nombre'),
-                                  if (modulo == Modulo.equipos)
+                                  if (modulo == Modulo.equipos) ...[
                                     _input('ubicacion', 'Ubicación', max: 150),
+                                    _input('marca', 'Marca', required: false),
+                                    _reference(
+                                      'categoriaId',
+                                      'Categoría',
+                                      Modulo.categorias,
+                                      optional: true,
+                                    ),
+                                  ],
                                   _input(
                                     'descripcion',
                                     'Descripción',
