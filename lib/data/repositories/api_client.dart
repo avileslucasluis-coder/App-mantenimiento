@@ -15,10 +15,12 @@ String mensajeError(Object error) {
   }
   final status = error.response?.statusCode;
   final path = error.requestOptions.path;
-  if (status == 401 && path == '/auth/login')
+  if (status == 401 && path == '/auth/login') {
     return 'Correo o contraseña incorrectos.';
-  if (status == 409 && path == '/auth/register')
+  }
+  if (status == 409 && path == '/auth/register') {
     return 'Ese correo ya está registrado.';
+  }
   final body = error.response?.data;
   if ([400, 404, 409].contains(status) &&
       body is Map &&
