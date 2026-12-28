@@ -1,10 +1,8 @@
 # Estado de la entrega de Inventarios
 
-## Verificación del 13 de diciembre de 2026
+## Candidata Android 1.1.0+2
 
-Se aplicaron juntos los cambios de los PR #3 a #9 en una copia temporal basada
-en f2a0d6a. Flutter no encontró incidencias y las 42 pruebas pasaron.
-Los resultados describen esa copia. Cada PR se revisa por separado antes de integrarlo.
+La versión publicada v1.0.0 corresponde a una entrega anterior. Las tareas 07 a 09 se presentan para revisión en orden. Antes de publicar la actualización hay que comprobar el comportamiento con la API de destino.
 
 | Guía publicada | Mejora comprobada | PR |
 | --- | --- | --- |
@@ -14,9 +12,12 @@ Los resultados describen esa copia. Cada PR se revisa por separado antes de inte
 | tarea-04-provider | Listas y filtros protegidos contra mutación externa | #6 |
 | tarea-05-dio-categorias | Código HTTP y tiempos de espera de Dio | #7 |
 
-Los PR #8 y #9 cubren respuestas tardías de sesión y validación de salidas.
-La clase 06 del repositorio de referencia cubre equipos. Las tareas de inventarios se deben contrastar con sus enunciados cuando estén disponibles. Estos cambios
-amplían una aplicación existente y no certifican el cumplimiento completo de cada guía.
+| tarea-06-equipos | Filtros por categoría, marca y estado | #12 |
+| tarea-07-auth | Almacenamiento, roles y cierre de sesión | #13 |
+| tarea-08-movimientos | Historial, saldo exacto y rechazos | #14 |
+| tarea-09-release | Pruebas con mocktail, icono y preparación de Android | Esta rama |
+
+El PR #12 se integró mediante #11. Los PR #8 y #9 cubren respuestas tardías de sesión y validación de salidas. Las ramas conservan el historial de una app que ya tenía funcionalidades antes de iniciar estas entregas. La tabla identifica cambios, no acredita por sí sola la aprobación de las guías.
 
 ## Demostración con datos de prueba
 
@@ -34,4 +35,4 @@ amplían una aplicación existente y no certifican el cumplimiento completo de c
 - Contrastar el acceso de ambos roles, cerrar y abrir la app y comprobar la persistencia de la sesión.
 - Explicar el recorrido de la solicitud desde el widget hasta el provider, el contrato de repositorio y Dio.
 - Identificar qué hizo cada integrante y qué pruebas ejecutó. La cuenta que fusionó un PR no acredita por sí sola su autoría.
-- Revisar las guías 06 a 09 cuando se publiquen y comparar cada pantalla con la copia de Figma.
+- Contrastar las capturas locales con la copia de Figma y repetir la demostración en un dispositivo con la API de destino.
