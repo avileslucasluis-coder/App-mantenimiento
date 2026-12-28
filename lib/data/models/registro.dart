@@ -47,12 +47,22 @@ class Pagina {
   final int paginas;
 }
 
+enum Rol {
+  admin('ADMIN'),
+  bodeguero('BODEGUERO');
+
+  const Rol(this.api);
+  final String api;
+  static Rol leer(Object? valor) =>
+      valor == 'ADMIN' ? Rol.admin : Rol.bodeguero;
+}
+
 class Usuario {
   const Usuario({required this.nombre, required this.email, required this.rol});
   factory Usuario.fromJson(Map<String, dynamic> json) => Usuario(
     nombre: json['nombre'] as String,
     email: json['email'] as String,
-    rol: json['rol'] as String,
+    rol: Rol.leer(json['rol']).api,
   );
   final String nombre;
   final String email;

@@ -243,3 +243,11 @@ no representa una reconstrucción del historial de clases.
 
 Validación: `flutter analyze` y `flutter test`. Las pruebas de tema comprueban
 la misma identidad entre módulos y la conservación de la paleta de referencia.
+
+## Tarea 07 · Sesión y roles
+
+Un 401 indica credenciales inválidas o una sesión vencida. Un 403 significa que el usuario autenticado carece de permiso. Solo un 401 de la sesión vigente invalida su token. Un error de conexión permite volver a intentar la restauración.
+
+En Android se usa almacenamiento seguro en lugar de preferencias generales porque el token permite actuar como el usuario. Ocultar los controles administrativos mejora la interfaz, pero cada solicitud requiere autorización en la API. El router escucha los cambios mediante `refreshListenable` y vuelve a evaluar las rutas sin navegación manual desde el formulario.
+
+El perfil de bodega permite registrar movimientos y consultar el inventario. Las altas y ediciones de productos y categorías requieren ADMIN. El servidor exige contraseñas de al menos diez caracteres.

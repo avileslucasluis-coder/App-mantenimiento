@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/theme.dart';
@@ -21,7 +20,7 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final ApiClient _api;
   late final SessionProvider _session;
-  late final GestionScope _scope;
+  late GestionScope _scope;
   late final GoRouter _router;
   late final bool _configured;
   final ThemeProvider _theme = ThemeProvider();
@@ -38,7 +37,7 @@ class _AppState extends State<App> {
     _api = ApiClient(_configured ? url : '');
     _session = SessionProvider(
       widget.sessionRepository ??
-          ApiSessionRepository(_api, const FlutterSecureStorage()),
+          ApiSessionRepository(_api, const SecureTokenStorage()),
     );
     _scope = GestionScope(_api);
     _api.onUnauthorized = _session.salir;
@@ -142,7 +141,11 @@ class _AppState extends State<App> {
   }
 
   void _onSession() {
-    if (_hadSession && _session.usuario == null) _scope.limpiar();
+    if (_hadSession && _session.usuario == null) {
+      final previous = _scope;
+      setState(() => _scope = GestionScope(_api));
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
     _hadSession = _session.usuario != null;
   }
 
