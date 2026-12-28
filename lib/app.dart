@@ -181,7 +181,7 @@ class _AppState extends State<App> {
     ],
     child: Consumer<ThemeProvider>(
       builder: (context, appearance, _) => MaterialApp.router(
-        title: 'Gestión integral',
+        title: 'Inventarios',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,

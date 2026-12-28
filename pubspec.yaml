@@ -1,4 +1,4 @@
-name: app_mantenimiento
+name: inventarios_app
 description: "Gestión integrada de inventarios y mantenimiento."
 publish_to: 'none'
 
@@ -11,10 +11,10 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-  provider: ^6.1.5+1
+  cupertino_icons: ^2.0.0
+  provider: ^6.1.6
   dio: ^5.11.1
-  go_router: ^18.1.4
+  go_router: ^18.2.0
   flutter_secure_storage: ^11.2.0
 
 dev_dependencies:

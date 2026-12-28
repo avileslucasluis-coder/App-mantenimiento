@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:app_mantenimiento/data/models/models.dart';
-import 'package:app_mantenimiento/providers/providers.dart';
+import 'package:inventarios_app/data/models/models.dart';
+import 'package:inventarios_app/providers/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'providers_test.dart' show FakeSession;
 

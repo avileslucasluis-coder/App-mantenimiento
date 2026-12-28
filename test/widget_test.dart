@@ -1,6 +1,6 @@
-import 'package:app_mantenimiento/ui/pages/galeria_page.dart';
-import 'package:app_mantenimiento/data/models/enums.dart';
-import 'package:app_mantenimiento/ui/atoms/status_badge.dart';
+import 'package:inventarios_app/ui/pages/galeria_page.dart';
+import 'package:inventarios_app/data/models/enums.dart';
+import 'package:inventarios_app/ui/atoms/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

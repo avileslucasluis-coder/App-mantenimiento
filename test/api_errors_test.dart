@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app_mantenimiento/data/repositories/repositories.dart';
+import 'package:inventarios_app/data/repositories/repositories.dart';
 
 void main() {
   for (final status in [400, 401, 403, 404, 409, 429]) {

@@ -68,7 +68,11 @@ class RegistroCard extends StatelessWidget {
     final subtitle = switch (modulo) {
       Modulo.productos =>
         '${item.codigo} · ${item.relacionado('categoria', 'nombre')}',
-      Modulo.equipos => '${item.codigo} · ${item.texto('ubicacion')}',
+      Modulo.equipos => [
+        item.codigo,
+        item.texto('marca'),
+        item.texto('ubicacion'),
+      ].where((v) => v.isNotEmpty).join(' · '),
       Modulo.mantenimientos =>
         '${item.texto('tipo') == 'PREVENTIVO' ? 'Preventivo' : 'Correctivo'} · ${fechaCorta(item.texto('fecha'))}',
       Modulo.movimientos =>

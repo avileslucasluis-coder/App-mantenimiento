@@ -6,6 +6,7 @@ import '../../core/theme/theme.dart';
 import '../../data/models/models.dart';
 import '../../providers/providers.dart';
 import '../organisms/organisms.dart';
+import '../molecules/molecules.dart';
 
 class ColeccionPage extends StatefulWidget {
   const ColeccionPage({super.key, required this.modulo});
@@ -41,7 +42,14 @@ class _ColeccionPageState extends State<ColeccionPage> {
   }
 
   void _filter(String key, String? value) {
+    _debounce?.cancel();
     final filters = {...provider.filtros};
+    final search = _search.text.trim();
+    if (search.isEmpty) {
+      filters.remove('search');
+    } else {
+      filters['search'] = search;
+    }
     if (value == null || value.isEmpty) {
       filters.remove(key);
     } else {
@@ -63,10 +71,13 @@ class _ColeccionPageState extends State<ColeccionPage> {
           appBar: AppBar(
             title: Text(modulo.titulo),
             actions: [
-              if (modulo == Modulo.productos)
+              if (modulo == Modulo.productos || modulo == Modulo.equipos)
                 IconButton(
                   tooltip: 'Filtrar por categoría',
-                  icon: const Icon(Icons.filter_list),
+                  icon: Badge(
+                    isLabelVisible: p.filtros.containsKey('categoriaId'),
+                    child: const Icon(Icons.filter_list),
+                  ),
                   onPressed: () async {
                     final id = await showDialog<String>(
                       context: context,
@@ -115,8 +126,8 @@ class _ColeccionPageState extends State<ColeccionPage> {
                             borderSide: BorderSide.none,
                           ),
                           prefixIcon: const Icon(Icons.search),
-                          hintText: modulo == Modulo.movimientos
-                              ? 'Buscar por motivo'
+                          hintText: modulo == Modulo.equipos
+                              ? 'Nombre, código, marca o ubicación'
                               : modulo == Modulo.mantenimientos
                               ? 'Buscar por descripción'
                               : 'Buscar por nombre o código',
@@ -165,7 +176,8 @@ class _ColeccionPageState extends State<ColeccionPage> {
                         ),
                       ),
                     ),
-                  if (modulo == Modulo.movimientos ||
+                  if (modulo == Modulo.equipos ||
+                      modulo == Modulo.movimientos ||
                       modulo == Modulo.mantenimientos)
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -173,79 +185,55 @@ class _ColeccionPageState extends State<ColeccionPage> {
                       ),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          spacing: Spacing.sm,
-                          children: [
-                            for (final entry
-                                in (modulo == Modulo.movimientos
-                                        ? {
-                                            '': 'Todos',
-                                            'ENTRADA': 'Entradas',
-                                            'SALIDA': 'Salidas',
-                                          }
-                                        : {
-                                            '': 'Todas',
-                                            'ABIERTO': 'Abiertas',
-                                            'CERRADO': 'Cerradas',
-                                          })
-                                    .entries)
-                              ChoiceChip(
-                                label: Text(entry.value),
-                                selected:
-                                    (p.filtros[modulo == Modulo.movimientos
-                                            ? 'tipo'
-                                            : 'estado'] ??
-                                        '') ==
-                                    entry.key,
-                                onSelected: (_) => _filter(
-                                  modulo == Modulo.movimientos
+                        child: FilterChipsRow<String>(
+                          options: switch (modulo) {
+                            Modulo.equipos => const {
+                              '': 'Todos',
+                              'OPERATIVO': 'Operativos',
+                              'EN_MANTENIMIENTO': 'En mantenimiento',
+                            },
+                            Modulo.movimientos => const {
+                              '': 'Todos',
+                              'ENTRADA': 'Entradas',
+                              'SALIDA': 'Salidas',
+                            },
+                            _ => const {
+                              '': 'Todas',
+                              'ABIERTO': 'Abiertas',
+                              'CERRADO': 'Cerradas',
+                            },
+                          },
+                          selected:
+                              p.filtros[modulo == Modulo.movimientos
                                       ? 'tipo'
-                                      : 'estado',
-                                  entry.key,
-                                ),
-                              ),
-                          ],
+                                      : 'estado']
+                                  as String? ??
+                              '',
+                          onSelected: (value) => _filter(
+                            modulo == Modulo.movimientos ? 'tipo' : 'estado',
+                            value,
+                          ),
                         ),
                       ),
                     ),
                   if (modulo == Modulo.movimientos)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.lg,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            final reference = modulo == Modulo.productos
-                                ? Modulo.categorias
-                                : Modulo.productos;
-                            final id = await showDialog<String>(
-                              context: context,
-                              builder: (_) =>
-                                  SelectorRegistros(modulo: reference),
-                            );
-                            if (id != null && mounted) {
-                              _filter(
-                                modulo == Modulo.productos
-                                    ? 'categoriaId'
-                                    : 'productoId',
-                                id,
-                              );
-                            }
-                          },
-                          icon: const Icon(Icons.filter_list),
-                          label: Text(
-                            p.filtros.containsKey(
-                                  modulo == Modulo.productos
-                                      ? 'categoriaId'
-                                      : 'productoId',
-                                )
-                                ? 'Filtro activo · cambiar'
-                                : modulo == Modulo.productos
-                                ? 'Filtrar por categoría'
-                                : 'Filtrar por producto',
-                          ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          final id = await showDialog<String>(
+                            context: context,
+                            builder: (_) => const SelectorRegistros(
+                              modulo: Modulo.productos,
+                            ),
+                          );
+                          if (id != null && mounted) _filter('productoId', id);
+                        },
+                        icon: const Icon(Icons.filter_list),
+                        label: Text(
+                          p.filtros.containsKey('productoId')
+                              ? 'Filtro activo · cambiar'
+                              : 'Filtrar por producto',
                         ),
                       ),
                     ),
@@ -375,124 +363,98 @@ class _ColeccionPageState extends State<ColeccionPage> {
   );
 }
 
-class SelectorRegistros extends StatefulWidget {
+class SelectorRegistros extends StatelessWidget {
   const SelectorRegistros({super.key, required this.modulo});
   final Modulo modulo;
-  @override
-  State<SelectorRegistros> createState() => SelectorRegistrosState();
-}
-
-class SelectorRegistrosState extends State<SelectorRegistros> {
-  late Future<Pagina> _future;
-  int _page = 1;
-  String _search = '';
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  void _load() {
-    _future = context.read<GestionScope>().of(widget.modulo).repository.listar({
-      'page': _page,
-      'limit': 20,
-      'search': _search,
-    });
-  }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.modulo.titulo),
-    content: SizedBox(
-      width: 450,
-      height: 400,
-      child: Column(
-        children: [
-          TextField(
-            decoration: const InputDecoration(
-              labelText: 'Buscar',
-              suffixIcon: Icon(Icons.search),
-            ),
-            onSubmitted: (v) => setState(() {
-              _search = v;
-              _page = 1;
-              _load();
-            }),
-          ),
-          Expanded(
-            child: FutureBuilder<Pagina>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return EstadoView(
-                    titulo: 'No se pudo cargar',
-                    mensaje: 'Vuelve a intentarlo.',
-                    onRetry: () => setState(_load),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final page = snapshot.data!;
-                return Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          for (final item in page.registros)
-                            ListTile(
-                              title: Text(item.nombre),
-                              subtitle: item.codigo.isEmpty
-                                  ? null
-                                  : Text(item.codigo),
-                              onTap: () => Navigator.pop(context, item.id),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (context) =>
+        context.read<GestionScope>().of(modulo).selector()..cargar(),
+    child: Consumer<CollectionProvider>(
+      builder: (context, page, _) => AlertDialog(
+        title: Text(modulo.titulo),
+        content: SizedBox(
+          width: 450,
+          height: 400,
+          child: Column(
+            children: [
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Buscar',
+                  suffixIcon: Icon(Icons.search),
+                ),
+                onSubmitted: (v) => page.cargar(filtros: {'search': v.trim()}),
+              ),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    if (page.error != null) {
+                      return EstadoView(
+                        titulo: 'No se pudo cargar',
+                        mensaje: page.error!,
+                        onRetry: () => page.cargar(),
+                      );
+                    }
+                    if (page.cargando) return const SkeletonCard();
+                    if (page.registros.isEmpty) {
+                      return const Center(child: Text('Sin resultados'));
+                    }
+                    return Column(
                       children: [
-                        IconButton(
-                          onPressed: _page > 1
-                              ? () => setState(() {
-                                  _page--;
-                                  _load();
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_left),
+                        Expanded(
+                          child: ListView(
+                            children: [
+                              for (final item in page.registros)
+                                ListTile(
+                                  title: Text(item.nombre),
+                                  subtitle: item.codigo.isEmpty
+                                      ? null
+                                      : Text(item.codigo),
+                                  onTap: () => Navigator.pop(context, item.id),
+                                ),
+                            ],
+                          ),
                         ),
-                        Text(
-                          '$_page / ${page.paginas == 0 ? 1 : page.paginas}',
-                        ),
-                        IconButton(
-                          onPressed: _page < page.paginas
-                              ? () => setState(() {
-                                  _page++;
-                                  _load();
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_right),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            IconButton(
+                              onPressed: page.pagina > 1
+                                  ? () => page.cargar(page: page.pagina - 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_left),
+                            ),
+                            Text(
+                              '${page.pagina} / ${page.paginas == 0 ? 1 : page.paginas}',
+                            ),
+                            IconButton(
+                              onPressed: page.pagina < page.paginas
+                                  ? () => page.cargar(page: page.pagina + 1)
+                                  : null,
+                              icon: const Icon(Icons.chevron_right),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: const Text('Quitar filtro'),
           ),
         ],
       ),
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancelar'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.pop(context, ''),
-        child: const Text('Quitar filtro'),
-      ),
-    ],
   );
 }

@@ -5,6 +5,8 @@ import '../data/repositories/repositories.dart';
 class CollectionProvider extends ChangeNotifier {
   CollectionProvider(this.repository);
   final GestionRepository repository;
+  CollectionProvider selector() => CollectionProvider(repository);
+  Future<Registro> obtener(String id) => repository.obtener(id);
   List<Registro> _registros = const [];
   List<Registro> get registros => _registros;
   Map<String, dynamic> _filtros = const {};
