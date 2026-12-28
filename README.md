@@ -14,7 +14,7 @@ Flutter renderiza estas pantallas con datos de ejemplo locales. Para reproducirl
 
 ## Equipos
 
-Desde Perfil abre Equipos. Busca por código, nombre, ubicación o marca y combina el filtro de categoría con Operativos o En mantenimiento. La marca y la categoría se pueden quitar al editar. El estado depende de las órdenes abiertas. Para probar estos cambios usa la API de la rama `filtros-equipos` con su migración aplicada en una base de pruebas. La versión Android 1.0.0 es anterior a este cambio.
+Desde Perfil abre Equipos. Busca por código, nombre, ubicación o marca y combina el filtro de categoría con Operativos o En mantenimiento. La marca y la categoría se pueden quitar al editar. El estado depende de las órdenes abiertas. Para probar estos cambios usa la API de `main` con su migración aplicada en una base de pruebas. La versión Android 1.0.0 es anterior a este cambio.
 
 ## Qué puedes hacer
 
@@ -148,7 +148,7 @@ flutter test
 flutter build web --dart-define=API_URL=http://localhost:3000
 ```
 
-Las 47 pruebas de Flutter cubren carga, filtros combinados de equipos, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
+Las 67 pruebas de Flutter cubren carga, filtros combinados de equipos, errores, guardado, respuestas atrasadas, dispose, sesión, validación de login, rutas protegidas y widgets.
 
 El detalle tiene su propio `RegistroProvider`. El formulario usa `FormularioProvider` para conservar las referencias elegidas y descartar respuestas tardías. Los selectores consultan una colección independiente para conservar la página y los filtros de la pantalla principal.
 
@@ -167,7 +167,7 @@ flutter build web --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.
 flutter build apk --release --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.com
 ```
 
-El archivo Android se genera en `build/app/outputs/flutter-apk/app-release.apk`. La versión es `1.0.0+1`, con nombre visible Inventarios e identificador Android `ec.aitec.app_mantenimiento`. La salida web queda en `build/web`.
+El archivo Android se genera en `build/app/outputs/flutter-apk/app-release.apk`. La versión candidata es `1.1.0+2`, con nombre visible Inventarios e identificador Android `ec.aitec.app_mantenimiento`. La salida web queda en `build/web`.
 
 ### Firma de Android
 
@@ -257,3 +257,21 @@ El perfil de bodega permite registrar movimientos y consultar el inventario. Las
 El historial conserva cada entrada y salida. Para corregir un error se registra un movimiento compensatorio con su motivo. El servidor actualiza el saldo dentro de la misma transacción que inserta el movimiento. La app recarga el producto y el listado después del registro.
 
 El saldo de la pantalla puede quedar desactualizado si otra persona retira unidades antes de la confirmación. Por eso se comprueba el 409 incluso si el formulario validó la cantidad. El usuario conserva los datos y puede corregirlos. ADMIN y BODEGUERO pueden registrar movimientos.
+
+## Tarea 09 · Android
+
+El manifiesto incluye INTERNET y el nombre Inventarios. El recurso original es `assets/icon/inventarios.png` (1024 × 1024). Para regenerar las densidades de Android ejecuta `dart run flutter_launcher_icons`. El dibujo se puede reconstruir con `flutter test tool/icono.dart`.
+
+Las pruebas de acceso utilizan mocktail para comprobar el envío único del formulario válido y el bloqueo de datos incompletos. Para repetirlas ejecuta `flutter test test/acceso_mock_test.dart`. Antes de publicar, comprueba la instalación firmada, la compatibilidad de la API y el acceso de ambos roles. La versión pública 1.0.0 y la candidata 1.1.0 son distintas.
+
+### Recorrido de prueba con datos locales
+
+| Acceso rechazado | Catálogo del bodeguero | Salidas filtradas |
+| --- | --- | --- |
+| ![Credenciales inválidas](docs/capturas/acceso.png) | ![Sin alta de productos](docs/capturas/bodeguero.png) | ![Solo salidas](docs/capturas/salidas.png) |
+
+| Entrada de 10 | Ejemplo de saldo de 4 a 14 | Salida excesiva | Confirmación |
+| --- | --- | --- | --- |
+| ![Entrada](docs/capturas/entrada.png) | ![Saldo ilustrativo](docs/capturas/saldo.png) | ![Exceso](docs/capturas/exceso.png) | ![Confirmación](docs/capturas/confirmar.png) |
+
+Estas vistas reproducen estados de la interfaz con datos simulados. La verificación de persistencia corresponde a la integración de la API con PostgreSQL.

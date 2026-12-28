@@ -17,8 +17,17 @@ class _Demo extends FakeRepository {
   _Demo(this.rows);
   final List<Map<String, dynamic>> rows;
   @override
-  Future<Pagina> listar(Map<String, dynamic> filtros) async =>
-      Pagina(rows.map(Registro.new).toList(), rows.length, 1);
+  Future<Pagina> listar(Map<String, dynamic> filtros) async {
+    final data = rows
+        .where((r) => filtros['tipo'] == null || r['tipo'] == filtros['tipo'])
+        .map(Registro.new)
+        .toList();
+    return Pagina(data, data.length, 1);
+  }
+
+  @override
+  Future<Registro> obtener(String id) async =>
+      Registro(rows.firstWhere((r) => r['id'] == id));
 }
 
 void main() {
@@ -161,6 +170,20 @@ void main() {
         });
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(412, 892);
+      Future<void> guardar(GlobalKey key, String nombre) async {
+        final box =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        await t.runAsync(() async {
+          final img = await box.toImage(pixelRatio: 2);
+          final png = await img.toByteData(format: ui.ImageByteFormat.png);
+          await Directory('docs/capturas').create(recursive: true);
+          await File(
+            'docs/capturas/$nombre.png',
+          ).writeAsBytes(png!.buffer.asUint8List());
+          img.dispose();
+        });
+      }
+
       for (final mod in scope.providers.keys) {
         final key = GlobalKey();
         await t.pumpWidget(
@@ -183,18 +206,82 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        final box =
-            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        await t.runAsync(() async {
-          final img = await box.toImage(pixelRatio: 2);
-          final png = await img.toByteData(format: ui.ImageByteFormat.png);
-          await Directory('docs/capturas').create(recursive: true);
-          await File(
-            'docs/capturas/${mod.ruta}.png',
-          ).writeAsBytes(png!.buffer.asUint8List());
-          img.dispose();
-        });
+        await guardar(key, mod.ruta);
+        if (mod == Modulo.movimientos) {
+          await t.tap(find.text('Salidas'));
+          await t.pumpAndSettle();
+          await guardar(key, 'salidas');
+        }
       }
+      Future<GlobalKey> pantalla(Widget child) async {
+        final key = GlobalKey();
+        await t.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider.value(value: scope),
+              ChangeNotifierProvider.value(value: session),
+              ChangeNotifierProvider.value(value: cats),
+            ],
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                home: child,
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        return key;
+      }
+
+      final form = await pantalla(
+        const RegistroFormPage(modulo: Modulo.movimientos, productoId: '2'),
+      );
+      await t.enterText(find.byType(TextFormField).first, '10');
+      await t.enterText(find.byType(TextFormField).last, 'Reposición');
+      await t.tap(find.text('Registrar'));
+      await t.pumpAndSettle();
+      await guardar(form, 'entrada');
+      await t.tap(find.text('Cancelar'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Salida'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextFormField).first, '20');
+      await t.enterText(find.byType(TextFormField).last, 'Entrega a obra');
+      await t.tap(find.text('Registrar'));
+      await t.pumpAndSettle();
+      await guardar(form, 'exceso');
+      await t.enterText(find.byType(TextFormField).first, '4');
+      await t.tap(find.text('Registrar'));
+      await t.pumpAndSettle();
+      await guardar(form, 'confirmar');
+      await t.tap(find.text('Cancelar'));
+      await t.pumpAndSettle();
+      products[1]['stock'] = 14;
+      await guardar(
+        await pantalla(const ColeccionPage(modulo: Modulo.productos)),
+        'saldo',
+      );
+      products[1]['stock'] = 4;
+      session.usuario = const Usuario(
+        nombre: 'Bodeguero Demo',
+        email: 'bodega@example.com',
+        rol: 'BODEGUERO',
+      );
+      await guardar(
+        await pantalla(const ColeccionPage(modulo: Modulo.productos)),
+        'bodeguero',
+      );
+      session.usuario = null;
+      (session.repository as FakeSession).fail = true;
+      final login = await pantalla(const LoginPage());
+      await t.enterText(find.byType(TextFormField).first, 'demo@example.com');
+      await t.enterText(find.byType(TextFormField).last, 'clave-de-ensayo');
+      await t.tap(find.text('Iniciar sesión'));
+      await t.pumpAndSettle();
+      await guardar(login, 'acceso');
       await t.pumpWidget(const SizedBox());
       scope.dispose();
       session.dispose();
