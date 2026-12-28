@@ -14,6 +14,13 @@ String mensajeError(Object error) {
     return 'No se pudo completar la operación. Inténtalo de nuevo.';
   }
   final status = error.response?.statusCode;
+  final path = error.requestOptions.path;
+  if (status == 401 && path == '/auth/login') {
+    return 'Correo o contraseña incorrectos.';
+  }
+  if (status == 409 && path == '/auth/register') {
+    return 'Ese correo ya está registrado.';
+  }
   final body = error.response?.data;
   if ([400, 404, 409].contains(status) &&
       body is Map &&
@@ -56,6 +63,9 @@ class ApiClient {
         },
         onError: (error, handler) {
           if (error.response?.statusCode == 401 &&
+              token != null &&
+              error.requestOptions.headers['Authorization'] ==
+                  'Bearer $token' &&
               !error.requestOptions.path.contains('/auth/login')) {
             token = null;
             onUnauthorized?.call();
